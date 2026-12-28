@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo bài tập thiết kế — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Giảng viên · Thiết kế đề bài</div>
+            <h1>Tạo bài tập thiết kế & Rubric</h1>
+            <p>Xây dựng đề bài đồ án nhanh kèm tiêu chí chấm điểm minh bạch cho sinh viên.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openForm()">+ Tạo bài tập mới</button>
+        </div>
+
+        <div class="grid grid-2" id="asgGrid"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="asgModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Tạo bài tập thiết kế</h3>
+        <button class="icon-btn" onclick="ArchUI.closeModal('asgModal')">✕</button>
+      </div>
+      <form id="asgForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="code">Mã bài tập <span class="req">*</span></label>
+              <input class="form-control" id="code" placeholder="BT-03" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="deadline">Hạn nộp <span class="req">*</span></label>
+              <input class="form-control" id="deadline" type="date" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="title">Tên bài tập <span class="req">*</span></label>
+            <input class="form-control" id="title" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="maxScore">Thang điểm</label>
+              <input class="form-control" id="maxScore" type="number" value="10">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="status">Trạng thái</label>
+              <select class="form-control" id="status"><option value="open">Đang mở</option><option value="closed">Đã đóng</option></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="description">Yêu cầu đề bài <span class="req">*</span></label>
+            <textarea class="form-control" id="description" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rubricText">Tiêu chí Rubric (mỗi dòng: <code>Tên tiêu chí | %</code>)</label>
+            <textarea class="form-control" id="rubricText">Ý tưởng & concept rõ ràng | 35
+Giải pháp thông gió & ánh sáng | 35
+Vật liệu & trình bày | 30</textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="ArchUI.closeModal('asgModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu bài tập</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['teacher'], 'Tạo bài tập thiết kế');
+
+    function render() {
+      const list = ArchStore.list('assignments');
+      const subs = ArchStore.list('submissions');
+      document.getElementById('asgGrid').innerHTML = list.map(a => {
+        const count = subs.filter(s => s.assignmentId === a.id).length;
+        return `<article class="card">
+          <div class="card-head">
+            <div>
+              <span class="mono text-xs text-muted">${ArchUI.esc(a.code)} · Hạn: ${ArchUI.esc(a.deadline)}</span>
+              <h3 style="font-size:17px">${ArchUI.esc(a.title)}</h3>
+            </div>
+            ${ArchUI.statusBadge(a.status)}
+          </div>
+          <div class="card-body">
+            <p class="text-sm">${ArchUI.esc(a.description)}</p>
+            <div class="text-xs fw-600 text-muted mb-1" style="text-transform:uppercase">Rubric đánh giá</div>
+            ${(a.rubric || []).map(r => `<div class="flex justify-between text-xs" style="padding:4px 0;border-bottom:1px dashed var(--border)"><span>${ArchUI.esc(r.name)}</span><strong class="mono">${r.weight}%</strong></div>`).join('')}
+          </div>
+          <div class="card-foot">
+            <span class="text-xs text-muted">${count} bài đã nộp</span>
+            <div class="flex gap-2">
+              <button class="btn btn-outline btn-sm" onclick="openForm('${a.id}')">Sửa</button>
+              <a href="teacher-review.html" class="btn btn-blueprint btn-sm">Chấm bài</a>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function openForm(id) {
+      document.getElementById('asgForm').reset();
+      document.getElementById('editId').value = id || '';
+      document.getElementById('modalTitle').textContent = id ? 'Chỉnh sửa bài tập' : 'Tạo bài tập thiết kế';
+      if (id) {
+        const a = ArchStore.get('assignments', id);
+        document.getElementById('code').value = a.code;
+        document.getElementById('title').value = a.title;
+        document.getElementById('deadline').value = a.deadline;
+        document.getElementById('maxScore').value = a.maxScore;
+        document.getElementById('status').value = a.status;
+        document.getElementById('description').value = a.description;
+        document.getElementById('rubricText').value = (a.rubric || []).map(r => `${r.name} | ${r.weight}`).join('\n');
+      }
+      ArchUI.openModal('asgModal');
+    }
+
+    if (user) {
+      document.getElementById('asgForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editId').value;
+        const rubric = document.getElementById('rubricText').value.split('\n').map(line => {
+          const [name, weight] = line.split('|');
+          if (!name || !name.trim()) return null;
+          return { name: name.trim(), weight: Number((weight || '0').trim()) || 0 };
+        }).filter(Boolean);
+        const payload = {
+          code: document.getElementById('code').value.trim(),
+          title: document.getElementById('title').value.trim(),
+          deadline: document.getElementById('deadline').value,
+          maxScore: Number(document.getElementById('maxScore').value) || 10,
+          status: document.getElementById('status').value,
+          description: document.getElementById('description').value.trim(),
+          rubric
+        };
+        if (id) {
+          ArchStore.update('assignments', id, payload);
+          ArchUI.toast('Đã cập nhật bài tập!', 'success');
+        } else {
+          ArchStore.create('assignments', payload, 'a');
+          ArchStore.pushNotification('student', 'Bài tập mới mở nộp', `${payload.code}: ${payload.title} — hạn ${payload.deadline}.`);
+          ArchUI.toast('Đã tạo bài tập thiết kế mới!', 'success');
+        }
+        ArchUI.closeModal('asgModal');
+        render();
+      });
+      render();
+    }
+  </script>
+</body>
+</html>

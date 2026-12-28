@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông báo — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Cập nhật hoạt động</div>
+            <h1>Thông báo</h1>
+            <p>Theo dõi bài tập mới, kết quả chấm điểm và trạng thái duyệt thư viện.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="markAllBtn">Đánh dấu tất cả đã đọc</button>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-filter="all">Tất cả</button>
+          <button class="tab-btn" data-filter="unread">Chưa đọc</button>
+        </div>
+        <div id="notifList"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['student', 'teacher', 'admin'], 'Thông báo');
+    let filter = 'all';
+
+    function render() {
+      let items = ArchStore.list('notifications').filter(n => n.role === user.role || n.role === 'all');
+      if (filter === 'unread') items = items.filter(n => !n.read);
+      const wrap = document.getElementById('notifList');
+      if (!items.length) {
+        wrap.innerHTML = ArchUI.renderEmpty('🔔', 'Không có thông báo nào', 'Bạn đã cập nhật toàn bộ thông báo mới nhất.');
+        return;
+      }
+      wrap.innerHTML = `<div class="card">${items.map(n => `
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:14px;background:${n.read ? '#fff' : '#FCF7F4'}">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              ${!n.read ? '<span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block"></span>' : ''}
+              <strong>${ArchUI.esc(n.title)}</strong>
+              <span class="text-xs text-muted">· ${ArchUI.esc(n.time)}</span>
+            </div>
+            <p class="text-sm mb-0">${ArchUI.esc(n.body)}</p>
+          </div>
+          ${!n.read ? `<button class="btn btn-ghost btn-sm" onclick="markRead('${n.id}')">Đã đọc</button>` : '<span class="badge badge-neutral">Đã đọc</span>'}
+        </div>
+      `).join('')}</div>`;
+    }
+
+    function markRead(id) {
+      ArchStore.update('notifications', id, { read: true });
+      ArchUI.mountAppShell(user, 'Thông báo');
+      render();
+    }
+
+    if (user) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          filter = btn.dataset.filter;
+          render();
+        });
+      });
+      document.getElementById('markAllBtn').addEventListener('click', () => {
+        ArchStore.list('notifications')
+          .filter(n => n.role === user.role || n.role === 'all')
+          .forEach(n => ArchStore.update('notifications', n.id, { read: true }));
+        ArchUI.mountAppShell(user, 'Thông báo');
+        ArchUI.toast('Đã đánh dấu tất cả là đã đọc.', 'success');
+        render();
+      });
+      render();
+    }
+  </script>
+</body>
+</html>

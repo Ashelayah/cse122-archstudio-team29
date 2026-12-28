@@ -1,0 +1,430 @@
+/* ==========================================================================
+   ArchStudio — Shared UI Shell, Guards, Modals, Toasts & Status Helpers
+   ========================================================================== */
+
+window.ArchUI = (function () {
+  const THEME_KEY = 'archstudio_theme_v1';
+
+  const MOON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const SUN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+
+  function getTheme() {
+    try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; }
+    catch (e) { return 'light'; }
+  }
+
+  function applyTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    document.querySelectorAll('.theme-toggle').forEach(btn => {
+      btn.innerHTML = t === 'dark' ? SUN_SVG : MOON_SVG;
+      btn.title = t === 'dark' ? 'Light mode' : 'Dark mode';
+      btn.setAttribute('aria-label', btn.title);
+    });
+  }
+
+  function toggleTheme() {
+    applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+  }
+
+  function getLang() {
+    return (window.ArchI18n && window.ArchI18n.getLang()) || 'vi';
+  }
+
+  function controlsHtml() {
+    const lang = getLang();
+    const isDark = getTheme() === 'dark';
+    return `
+      <button type="button" class="lang-toggle" onclick="ArchI18n && ArchI18n.toggleLang()" title="Switch language (VI / EN)" aria-label="Switch language">
+        <span class="${lang === 'vi' ? 'lang-active' : ''}">VI</span><span style="opacity:.45">/</span><span class="${lang === 'en' ? 'lang-active' : ''}">EN</span>
+      </button>
+      <button type="button" class="theme-toggle" onclick="ArchUI.toggleTheme()" title="${isDark ? 'Light mode' : 'Dark mode'}" aria-label="Toggle dark mode">
+        ${isDark ? SUN_SVG : MOON_SVG}
+      </button>
+    `;
+  }
+
+  // Apply theme immediately on load
+  applyTheme(getTheme());
+
+  const ROLE_LABELS = {
+    visitor: 'Khách',
+    student: 'Sinh viên',
+    teacher: 'Giảng viên',
+    admin: 'Quản trị viên'
+  };
+
+  const NAV_BY_ROLE = {
+    student: [
+      { section: 'Học tập & Thiết kế' },
+      { href: 'student-dashboard.html', icon: '⌂', label: 'Bảng điều khiển' },
+      { href: 'student-lesson-view.html', icon: '◫', label: 'Bài giảng nguyên lý' },
+      { href: 'student-project-gallery.html', icon: '⊞', label: 'Gallery công trình' },
+      { href: 'student-concept-studio.html', icon: '✎', label: 'Concept Studio' },
+      { href: 'student-assignment-do.html', icon: '☑', label: 'Bài tập & Đồ án' },
+      { section: 'Tham khảo' },
+      { href: 'visitor-material-library.html', icon: '◩', label: 'Thư viện vật liệu' }
+    ],
+    teacher: [
+      { section: 'Giảng dạy' },
+      { href: 'teacher-dashboard.html', icon: '⌂', label: 'Tổng quan lớp' },
+      { href: 'teacher-lesson-manage.html', icon: '◫', label: 'Quản lý bài giảng' },
+      { href: 'teacher-project-manage.html', icon: '⊞', label: 'Quản lý công trình' },
+      { href: 'teacher-assignment-build.html', icon: '✎', label: 'Tạo bài tập thiết kế' },
+      { href: 'teacher-review.html', icon: '☑', label: 'Chấm & phản hồi' }
+    ],
+    admin: [
+      { section: 'Quản trị hệ thống' },
+      { href: 'admin-dashboard.html', icon: '⌂', label: 'Thống kê tổng quan' },
+      { href: 'admin-user-management.html', icon: '◉', label: 'Quản lý người dùng' },
+      { href: 'admin-material-management.html', icon: '◩', label: 'Duyệt thư viện vật liệu' },
+      { section: 'Xem nhanh' },
+      { href: 'visitor-project-gallery.html', icon: '⊞', label: 'Gallery công khai' }
+    ]
+  };
+
+  function currentPage() {
+    const p = location.pathname.split('/').pop();
+    return p || 'index.html';
+  }
+
+  function initials(name) {
+    if (!name) return 'AS';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function statusBadge(status) {
+    const map = {
+      active:    ['badge-success', 'Hoạt động'],
+      inactive:  ['badge-neutral', 'Vô hiệu hóa'],
+      approved:  ['badge-success', 'Đã duyệt'],
+      published: ['badge-success', 'Đã xuất bản'],
+      completed: ['badge-success', 'Hoàn thành'],
+      open:      ['badge-info',    'Đang mở'],
+      pending:   ['badge-warning', 'Đang chờ'],
+      draft:     ['badge-neutral', 'Bản nháp'],
+      rejected:  ['badge-danger',  'Bị từ chối'],
+      closed:    ['badge-neutral', 'Đã đóng'],
+      archived:  ['badge-neutral', 'Lưu trữ'],
+      cancelled: ['badge-danger',  'Đã hủy']
+    };
+    const [cls, text] = map[status] || ['badge-neutral', status || 'Không rõ'];
+    return `<span class="badge ${cls}">${esc(text)}</span>`;
+  }
+
+  function roleBadge(role) {
+    const map = {
+      student: 'badge-info',
+      teacher: 'badge-accent',
+      admin:   'badge-success'
+    };
+    return `<span class="badge ${map[role] || 'badge-neutral'}">${esc(ROLE_LABELS[role] || role)}</span>`;
+  }
+
+  // Toast Notifications
+  function ensureToastStack() {
+    let el = document.querySelector('.toast-stack');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'toast-stack';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function toast(message, type = 'info') {
+    const stack = ensureToastStack();
+    const item = document.createElement('div');
+    item.className = `toast ${type}`;
+    const icon = type === 'success' ? '✓' : type === 'error' ? '!' : type === 'warning' ? '⚠' : 'ℹ';
+    const text = window.ArchI18n ? window.ArchI18n.translateText(message) : message;
+    item.innerHTML = `<strong style="font-size:15px">${icon}</strong><span>${esc(text)}</span>`;
+    stack.appendChild(item);
+    setTimeout(() => {
+      item.style.opacity = '0';
+      item.style.transform = 'translateY(8px)';
+      item.style.transition = '0.2s ease';
+      setTimeout(() => item.remove(), 220);
+    }, 3200);
+  }
+
+  // Modal helpers
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  function bindModalBackdrops() {
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('open');
+      });
+    });
+  }
+
+  // Render Public Top Navigation
+  function mountPublicNav() {
+    const target = document.getElementById('pubNav');
+    if (!target) return;
+    const page = currentPage();
+    const user = ArchStore.getUser();
+    const links = [
+      { href: 'index.html', label: 'Trang chủ' },
+      { href: 'visitor-course-overview.html', label: 'Giới thiệu môn học' },
+      { href: 'visitor-project-gallery.html', label: 'Công trình mẫu' },
+      { href: 'visitor-material-library.html', label: 'Thư viện vật liệu' }
+    ];
+    target.className = 'pub-nav';
+    target.innerHTML = `
+      <div class="container pub-nav-inner">
+        <a href="index.html" class="brand">
+          <span class="brand-mark">
+            <img src="assets/logo-light.png" alt="ArchStudio logo" class="logo-light">
+            <img src="assets/logo-dark.png" alt="ArchStudio logo" class="logo-dark">
+          </span>
+          <span></span>
+        </a>
+        <nav class="pub-links" id="pubLinks">
+          ${links.map(l => `<a href="${l.href}" class="${page === l.href ? 'active' : ''}">${l.label}</a>`).join('')}
+        </nav>
+        <div class="pub-actions">
+          ${controlsHtml()}
+          ${user
+            ? `<a href="${ArchStore.homeForRole(user.role)}" class="btn btn-blueprint btn-sm">Vào Studio (${ROLE_LABELS[user.role]})</a>`
+            : `<a href="login.html" class="btn btn-outline btn-sm">Đăng nhập</a>
+               <a href="register.html" class="btn btn-primary btn-sm btn-text-hide">Đăng ký</a>`
+          }
+          <button class="menu-toggle" type="button" id="pubMenuBtn" aria-label="Mở menu">☰</button>
+        </div>
+      </div>
+    `;
+    const btn = document.getElementById('pubMenuBtn');
+    const nav = document.getElementById('pubLinks');
+    if (btn && nav) btn.addEventListener('click', () => nav.classList.toggle('open'));
+  }
+
+  function mountFooter() {
+    const target = document.getElementById('siteFooter');
+    if (!target) return;
+    target.className = 'site-footer';
+    target.innerHTML = `
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand" style="color:#fff;margin-bottom:10px">
+              <span class="brand-mark">
+                <img src="assets/logo-light.png" alt="ArchStudio logo" class="logo-light">
+                <img src="assets/logo-dark.png" alt="ArchStudio logo" class="logo-dark">
+              </span><span>ArchStudio</span>
+            </div>
+            <p style="color:#9BA8B1;font-size:13.5px;max-width:300px">
+              Hệ thống hỗ trợ giảng dạy và học tập môn Kiến trúc — nguyên mẫu Web Frontend cho học phần CSE122.
+            </p>
+          </div>
+          <div>
+            <h4 style="color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Khám phá</h4>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px">
+              <a href="visitor-course-overview.html">Tổng quan môn học</a>
+              <a href="visitor-project-gallery.html">Gallery công trình</a>
+              <a href="visitor-material-library.html">Thư viện vật liệu</a>
+            </div>
+          </div>
+          <div>
+            <h4 style="color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Tài khoản</h4>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px">
+              <a href="login.html">Đăng nhập</a>
+              <a href="register.html">Đăng ký</a>
+              <a href="forgot-password.html">Quên mật khẩu</a>
+            </div>
+          </div>
+          <div>
+            <h4 style="color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Học phần CSE122</h4>
+            <div style="font-size:13px;color:#9BA8B1;line-height:1.65">
+              Phát triển ứng dụng Web cơ bản<br>
+              Nhóm 3 sinh viên (SV1 · SV2 · SV3)<br>
+              Dữ liệu mẫu: LocalStorage / JSON Server
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 ArchStudio — Nguyên mẫu học phần CSE122</span>
+          <span><a href="404.html">Trang 404</a> · <a href="403.html">Trang 403</a></span>
+        </div>
+      </div>
+    `;
+  }
+
+  // Render Authenticated App Shell with Role Guard
+  function requireRole(allowedRoles, pageTitle) {
+    const user = ArchStore.getUser();
+    if (!user) {
+      location.replace(`login.html?next=${encodeURIComponent(currentPage())}`);
+      return null;
+    }
+    if (allowedRoles && allowedRoles.length && !allowedRoles.includes(user.role)) {
+      location.replace('403.html');
+      return null;
+    }
+    mountAppShell(user, pageTitle);
+    return user;
+  }
+
+  function mountAppShell(user, pageTitle) {
+    const page = currentPage();
+    const sidebar = document.getElementById('appSidebar');
+    const topbar = document.getElementById('appTopbar');
+    const navItems = NAV_BY_ROLE[user.role] || [];
+    const unread = ArchStore.list('notifications').filter(n => (n.role === user.role || n.role === 'all') && !n.read).length;
+
+    if (sidebar) {
+      sidebar.className = 'sidebar';
+      sidebar.innerHTML = `
+        <div class="sidebar-head">
+          <a href="index.html" class="brand">
+            <span class="brand-mark">
+              <img src="assets/logo-light.png" alt="ArchStudio logo" class="logo-light">
+              <img src="assets/logo-dark.png" alt="ArchStudio logo" class="logo-dark">
+            </span>
+            <span>ArchStudio</span>
+          </a>
+        </div>
+        <div class="sidebar-role">
+          <span>${esc(ROLE_LABELS[user.role] || user.role)}</span>
+          <span class="mono" style="opacity:.8">CSE122</span>
+        </div>
+        <nav class="sidebar-nav">
+          ${navItems.map(item => {
+            if (item.section) return `<div class="sidebar-section">${esc(item.section)}</div>`;
+            return `<a href="${item.href}" class="nav-item ${page === item.href ? 'active' : ''}">
+              <span class="nav-icon">${item.icon}</span>
+              <span>${esc(item.label)}</span>
+            </a>`;
+          }).join('')}
+          <div class="sidebar-section">Tài khoản</div>
+          <a href="notifications.html" class="nav-item ${page === 'notifications.html' ? 'active' : ''}">
+            <span class="nav-icon">🔔</span><span>Thông báo</span>
+            ${unread ? `<span class="nav-badge">${unread}</span>` : ''}
+          </a>
+          <a href="profile.html" class="nav-item ${page === 'profile.html' ? 'active' : ''}">
+            <span class="nav-icon">☺</span><span>Hồ sơ cá nhân</span>
+          </a>
+          <a href="settings.html" class="nav-item ${page === 'settings.html' ? 'active' : ''}">
+            <span class="nav-icon">⚙</span><span>Cài đặt</span>
+          </a>
+          <a href="#" class="nav-item" id="sidebarLogout">
+            <span class="nav-icon">↪</span><span>Đăng xuất</span>
+          </a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="avatar">${initials(user.name)}</div>
+          <div class="sidebar-user">
+            <strong>${esc(user.name)}</strong>
+            <span>${esc(user.email)}</span>
+          </div>
+        </div>
+      `;
+      const lo = document.getElementById('sidebarLogout');
+      if (lo) lo.addEventListener('click', (e) => {
+        e.preventDefault();
+        ArchStore.logout();
+        location.href = 'login.html';
+      });
+    }
+
+    let backdrop = document.getElementById('sidebarBackdrop');
+    if (!backdrop && sidebar) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'sidebarBackdrop';
+      backdrop.className = 'sidebar-backdrop';
+      document.body.appendChild(backdrop);
+      backdrop.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('open');
+      });
+    }
+
+    if (topbar) {
+      topbar.className = 'topbar';
+      topbar.innerHTML = `
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sideToggle" aria-label="Mở menu">☰</button>
+          <div class="topbar-title">${esc(pageTitle || 'ArchStudio')}</div>
+        </div>
+        <div class="topbar-right">
+          ${controlsHtml()}
+          <a href="visitor-project-gallery.html" class="btn btn-ghost btn-sm">Xem trang công khai</a>
+          <a href="notifications.html" class="icon-btn" title="Thông báo">
+            🔔${unread ? '<span class="icon-dot"></span>' : ''}
+          </a>
+          <a href="profile.html" class="avatar avatar-sm" title="${esc(user.name)}">${initials(user.name)}</a>
+        </div>
+      `;
+      const toggle = document.getElementById('sideToggle');
+      if (toggle && sidebar && backdrop) {
+        toggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('open');
+        });
+      }
+    }
+
+    bindModalBackdrops();
+  }
+
+  function renderEmpty(icon, title, message, actionHtml) {
+    return `
+      <div class="state-box">
+        <div class="state-icon">${icon}</div>
+        <h3>${esc(title)}</h3>
+        <p>${esc(message)}</p>
+        ${actionHtml || ''}
+      </div>
+    `;
+  }
+
+  function renderLoading(message = 'Đang tải dữ liệu...') {
+    return `
+      <div class="state-box">
+        <div class="spinner" style="margin-bottom:12px"></div>
+        <h3>${esc(message)}</h3>
+        <p class="mb-0">Vui lòng chờ trong giây lát.</p>
+      </div>
+    `;
+  }
+
+  function fontLinks() {
+    // Pages include Google Fonts in <head>; helper kept for consistency
+  }
+
+  return {
+    ROLE_LABELS, esc, initials, statusBadge, roleBadge,
+    toast, openModal, closeModal, bindModalBackdrops,
+    mountPublicNav, mountFooter, requireRole, mountAppShell,
+    renderEmpty, renderLoading, fontLinks,
+    getTheme, applyTheme, toggleTheme, controlsHtml
+  };
+})();
+
+// Run VI/EN translation automatically on DOM ready if EN is selected
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.ArchI18n) {
+    window.ArchI18n.apply();
+    window.ArchI18n.startObserver();
+  }
+});

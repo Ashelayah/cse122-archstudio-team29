@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tổng quan Giảng viên — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Giảng viên · SV2</div>
+            <h1 id="gvWelcome">Tổng quan lớp học</h1>
+            <p>Quản lý bài giảng nguyên lý, hồ sơ công trình mẫu, bài tập thiết kế và phản hồi sinh viên.</p>
+          </div>
+          <div class="flex gap-2 wrap">
+            <a href="teacher-lesson-manage.html" class="btn btn-outline">+ Dựng bài giảng</a>
+            <a href="teacher-review.html" class="btn btn-primary">Chấm đồ án ngay</a>
+          </div>
+        </div>
+
+        <div class="grid grid-4 mb-6">
+          <div class="stat-card">
+            <div><div class="stat-label">Bài giảng</div><div class="stat-value" id="cLessons">0</div><div class="stat-sub" id="cLessonsPub">0 đã xuất bản</div></div>
+            <div class="stat-icon">◫</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Công trình mẫu</div><div class="stat-value" id="cProjects">0</div><div class="stat-sub">Trong hồ sơ giảng dạy</div></div>
+            <div class="stat-icon accent">⊞</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Bài tập đang mở</div><div class="stat-value" id="cAsg">0</div><div class="stat-sub">Có tiêu chí rubric</div></div>
+            <div class="stat-icon success">✎</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Đồ án chờ chấm</div><div class="stat-value" id="cPending">0</div><div class="stat-sub">Cần phản hồi sớm</div></div>
+            <div class="stat-icon warning">☑</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Đồ án mới nộp cần đánh giá</h3>
+            <a href="teacher-review.html" class="text-sm fw-600">Mở trang chấm bài →</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Sinh viên</th><th>Phương án</th><th>Ngày nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+              <tbody id="pendingTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['teacher'], 'Tổng quan Giảng viên');
+    if (user) {
+      document.getElementById('gvWelcome').textContent = `Xin chào, ${user.name}`;
+      const lessons = ArchStore.list('lessons');
+      const projects = ArchStore.list('projects');
+      const assignments = ArchStore.list('assignments');
+      const subs = ArchStore.list('submissions');
+      const pending = subs.filter(s => s.status === 'pending');
+
+      document.getElementById('cLessons').textContent = lessons.length;
+      document.getElementById('cLessonsPub').textContent = `${lessons.filter(l => l.status === 'published').length} đã xuất bản`;
+      document.getElementById('cProjects').textContent = projects.length;
+      document.getElementById('cAsg').textContent = assignments.filter(a => a.status === 'open').length;
+      document.getElementById('cPending').textContent = pending.length;
+
+      const tb = document.getElementById('pendingTable');
+      tb.innerHTML = subs.map(s => `<tr>
+        <td><strong>${ArchUI.esc(s.studentName)}</strong></td>
+        <td>${ArchUI.esc(s.conceptTitle)}</td>
+        <td class="text-xs text-muted">${ArchUI.esc(s.submittedAt)}</td>
+        <td>${ArchUI.statusBadge(s.status)}</td>
+        <td><a href="teacher-review.html?id=${s.id}" class="btn btn-outline btn-sm">${s.status === 'pending' ? 'Chấm ngay' : 'Xem lại'}</a></td>
+      </tr>`).join('');
+    }
+  </script>
+</body>
+</html>

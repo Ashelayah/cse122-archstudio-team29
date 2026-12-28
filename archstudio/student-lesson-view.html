@@ -1,0 +1,164 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài giảng Nguyên lý Kiến trúc — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Sinh viên · Học liệu trực quan</div>
+            <h1>Bài giảng Nguyên lý Thiết kế</h1>
+            <p>Chọn bài học ở cột trái và bật/tắt các lớp sơ đồ để hiểu nguyên lý trực quan.</p>
+          </div>
+          <a href="student-concept-studio.html" class="btn btn-blueprint">Áp dụng vào Concept Studio →</a>
+        </div>
+
+        <div class="grid grid-sidebar-l">
+          <div class="card" style="align-self:start">
+            <div class="card-head"><h3>Danh sách bài giảng</h3></div>
+            <div id="lessonList"></div>
+          </div>
+
+          <div class="card" id="lessonDetail"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/artwork.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['student', 'teacher', 'admin'], 'Bài giảng nguyên lý');
+    const lessons = ArchStore.list('lessons').filter(l => l.status === 'published');
+    let activeId = lessons[0] ? lessons[0].id : null;
+    let showOverlay = true;
+
+    function principleDiagram(type, overlay) {
+      if (type === 'golden') {
+        return `<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" style="background:#FAF8F5;border:1px solid var(--border);border-radius:8px;width:100%">
+          <rect x="60" y="50" width="520" height="190" fill="#E9DCCD" stroke="#2E2A27" stroke-width="1.5"/>
+          <rect x="60" y="50" width="321" height="190" fill="#FFFFFF" stroke="#2E2A27" stroke-width="1.2"/>
+          <rect x="92" y="88" width="110" height="114" fill="#2D5968" opacity="0.82"/>
+          <rect x="232" y="88" width="110" height="114" fill="#2D5968" opacity="0.82"/>
+          <rect x="415" y="102" width="130" height="138" fill="#C45D3E" opacity="0.85"/>
+          ${overlay ? `
+            <g stroke="#C45D3E" stroke-width="2" stroke-dasharray="5 4" fill="none">
+              <line x1="381" y1="24" x2="381" y2="262"/>
+              <rect x="60" y="50" width="321" height="190"/>
+              <path d="M 381 240 A 190 190 0 0 1 191 50" stroke="#1E4E5F" stroke-dasharray="none"/>
+            </g>
+            <text x="195" y="38" font-family="JetBrains Mono" font-size="12" fill="#C45D3E">φ = 1.618 (321px)</text>
+            <text x="455" y="38" font-family="JetBrains Mono" font-size="12" fill="#1E4E5F">1.000 (199px)</text>
+          ` : ''}
+        </svg>`;
+      }
+      if (type === 'ventilation') {
+        return `<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" style="background:#EEF4F6;border:1px solid var(--border);border-radius:8px;width:100%">
+          <rect x="0" y="232" width="640" height="48" fill="#D5DDD9"/>
+          <polygon points="90,108 320,44 550,108" fill="#C45D3E"/>
+          <rect x="118" y="108" width="404" height="124" fill="#FFFFFF" stroke="#232629" stroke-width="1.5"/>
+          <rect x="275" y="108" width="90" height="124" fill="#DCECF1"/>
+          <rect x="112" y="146" width="12" height="54" fill="#1E4E5F"/>
+          <rect x="516" y="132" width="12" height="68" fill="#1E4E5F"/>
+          ${overlay ? `
+            <path d="M 30 174 Q 160 174 260 162 T 320 116 Q 380 162 610 156" fill="none" stroke="#1E4E5F" stroke-width="3" stroke-dasharray="7 5"/>
+            <text x="38" y="160" font-family="JetBrains Mono" font-size="11" fill="#1E4E5F">Gió mát vào</text>
+            <text x="270" y="96" font-family="JetBrains Mono" font-size="11" fill="#C45D3E">Khí nóng thoát ↑</text>
+            <text x="536" y="142" font-family="JetBrains Mono" font-size="11" fill="#1E4E5F">Cửa thoát</text>
+          ` : ''}
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" style="background:#FAF9F6;border:1px solid var(--border);border-radius:8px;width:100%">
+        <rect x="100" y="56" width="440" height="168" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.5"/>
+        <rect x="100" y="56" width="220" height="100" fill="#E8F1F4"/>
+        <rect x="320" y="56" width="220" height="100" fill="#F9ECE7"/>
+        <rect x="100" y="156" width="440" height="68" fill="#F2EFE9"/>
+        ${overlay ? `
+          <g stroke="#1E4E5F" stroke-width="1" stroke-dasharray="4 4">
+            <line x1="100" y1="26" x2="100" y2="254"/><line x1="210" y1="26" x2="210" y2="254"/>
+            <line x1="320" y1="26" x2="320" y2="254"/><line x1="430" y1="26" x2="430" y2="254"/>
+            <line x1="540" y1="26" x2="540" y2="254"/>
+            <line x1="68" y1="56" x2="572" y2="56"/><line x1="68" y1="156" x2="572" y2="156"/><line x1="68" y1="224" x2="572" y2="224"/>
+          </g>
+          <g fill="#C45D3E" font-family="JetBrains Mono" font-size="11">
+            <text x="148" y="42">4.5m</text><text x="258" y="42">4.5m</text><text x="368" y="42">4.5m</text><text x="478" y="42">4.5m</text>
+          </g>
+        ` : ''}
+      </svg>`;
+    }
+
+    function renderList() {
+      document.getElementById('lessonList').innerHTML = lessons.map(l => `
+        <button type="button" onclick="selectLesson('${l.id}')" style="width:100%;text-align:left;padding:14px 18px;border:none;border-bottom:1px solid var(--border);background:${l.id === activeId ? 'var(--accent-soft)' : '#fff'};cursor:pointer">
+          <div class="flex justify-between items-center mb-1">
+            <span class="mono text-xs fw-600" style="color:var(--accent)">${ArchUI.esc(l.code)}</span>
+            <span class="text-xs text-muted">${ArchUI.esc(l.duration)}</span>
+          </div>
+          <div class="fw-600" style="font-size:14px;color:var(--ink)">${ArchUI.esc(l.title)}</div>
+          <div class="text-xs text-muted mt-1">${ArchUI.esc(l.category)} · ${ArchUI.esc(l.level)}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderDetail() {
+      const l = lessons.find(x => x.id === activeId);
+      const wrap = document.getElementById('lessonDetail');
+      if (!l) {
+        wrap.innerHTML = `<div class="card-body">${ArchUI.renderEmpty('◫', 'Chưa có bài giảng', 'Giảng viên chưa xuất bản bài giảng nào.')}</div>`;
+        return;
+      }
+      const p = ArchStore.get('projects', l.caseStudyId);
+      wrap.innerHTML = `
+        <div class="card-head">
+          <div>
+            <div class="mono text-xs text-muted">${ArchUI.esc(l.code)} · ${ArchUI.esc(l.category)} · ${ArchUI.esc(l.duration)}</div>
+            <h2 style="font-family:var(--font-serif);font-size:23px;margin:2px 0 0">${ArchUI.esc(l.title)}</h2>
+          </div>
+          <button class="btn ${showOverlay ? 'btn-blueprint' : 'btn-outline'} btn-sm" onclick="toggleOverlay()">
+            ${showOverlay ? 'Ẩn lớp trục phân tích' : 'Hiện lớp trục phân tích'}
+          </button>
+        </div>
+        <div class="card-body">
+          <p>${ArchUI.esc(l.summary)}</p>
+          <div class="mb-4">${principleDiagram(l.diagramType, showOverlay)}</div>
+          <h4 class="mb-2">Điểm cốt lõi cần nhớ</h4>
+          <ul style="margin:0 0 20px;padding-left:20px;color:var(--ink-soft)">
+            ${(l.keyPoints || []).map(k => `<li style="margin-bottom:6px">${ArchUI.esc(k)}</li>`).join('')}
+          </ul>
+          ${p ? `
+            <div class="card" style="background:#FAF8F5">
+              <div class="card-body flex justify-between items-center wrap gap-3">
+                <div>
+                  <div class="text-xs text-muted mono">CÔNG TRÌNH MINH HỌA</div>
+                  <strong>${ArchUI.esc(p.code)} — ${ArchUI.esc(p.title)}</strong>
+                  <div class="text-xs text-muted">${ArchUI.esc(p.location)} · ${ArchUI.esc(p.climate)}</div>
+                </div>
+                <a href="student-project-gallery.html?id=${p.id}" class="btn btn-outline btn-sm">Mở phân tích công trình →</a>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectLesson(id) { activeId = id; renderList(); renderDetail(); }
+    function toggleOverlay() { showOverlay = !showOverlay; renderDetail(); }
+
+    if (user) { renderList(); renderDetail(); }
+  </script>
+</body>
+</html>

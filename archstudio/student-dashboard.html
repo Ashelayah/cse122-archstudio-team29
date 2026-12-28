@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng điều khiển Sinh viên — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Sinh viên · SV1</div>
+            <h1 id="welcomeHeading">Xin chào</h1>
+            <p>Theo dõi tiến độ học bài nguyên lý, ý tưởng concept và kết quả chấm đồ án.</p>
+          </div>
+          <div class="flex gap-2 wrap">
+            <a href="student-concept-studio.html" class="btn btn-primary">+ Phác thảo Concept mới</a>
+            <a href="student-assignment-do.html" class="btn btn-outline">Làm bài tập</a>
+          </div>
+        </div>
+
+        <div class="grid grid-4 mb-6">
+          <div class="stat-card">
+            <div><div class="stat-label">Bài giảng đang mở</div><div class="stat-value" id="stLessons">0</div><div class="stat-sub">Nguyên lý & vi khí hậu</div></div>
+            <div class="stat-icon">◫</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Concept đã lưu</div><div class="stat-value" id="stConcepts">0</div><div class="stat-sub">Trong Concept Studio</div></div>
+            <div class="stat-icon accent">✎</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Đồ án đã nộp</div><div class="stat-value" id="stSubs">0</div><div class="stat-sub" id="stPending">0 đang chờ chấm</div></div>
+            <div class="stat-icon warning">☑</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Điểm trung bình</div><div class="stat-value" id="stAvg">—</div><div class="stat-sub">Thang điểm 10</div></div>
+            <div class="stat-icon success">★</div>
+          </div>
+        </div>
+
+        <div class="grid grid-sidebar">
+          <div class="card">
+            <div class="card-head">
+              <h3>Bài tập & Đồ án gần đây</h3>
+              <a href="student-assignment-do.html" class="text-sm fw-600">Xem tất cả →</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mã</th><th>Tên đồ án</th><th>Trạng thái</th><th>Điểm</th></tr></thead>
+                <tbody id="subTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Tiến độ học phần</h3></div>
+            <div class="card-body">
+              <div class="mb-4">
+                <div class="flex justify-between text-sm mb-2"><span>Bài giảng nguyên lý</span><strong class="mono">66%</strong></div>
+                <div class="progress"><span style="width:66%"></span></div>
+              </div>
+              <div class="mb-4">
+                <div class="flex justify-between text-sm mb-2"><span>Ghi chú công trình mẫu</span><strong class="mono" id="progNotes">1/5</strong></div>
+                <div class="progress accent"><span id="progNotesBar" style="width:20%"></span></div>
+              </div>
+              <div class="mb-4">
+                <div class="flex justify-between text-sm mb-2"><span>Bài tập thiết kế</span><strong class="mono" id="progAsg">50%</strong></div>
+                <div class="progress success"><span id="progAsgBar" style="width:50%"></span></div>
+              </div>
+              <a href="student-project-gallery.html" class="btn btn-outline w-full btn-sm">Khám phá gallery & ghi chú</a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['student'], 'Bảng điều khiển Sinh viên');
+    if (user) {
+      document.getElementById('welcomeHeading').textContent = `Xin chào, ${user.name}`;
+      const lessons = ArchStore.list('lessons').filter(l => l.status === 'published');
+      const concepts = ArchStore.list('concepts').filter(c => c.studentId === user.id);
+      const subs = ArchStore.list('submissions').filter(s => s.studentId === user.id);
+      const assignments = ArchStore.list('assignments');
+      const notes = ArchStore.list('studentNotes').filter(n => n.studentId === user.id);
+      const graded = subs.filter(s => typeof s.score === 'number');
+
+      document.getElementById('stLessons').textContent = lessons.length;
+      document.getElementById('stConcepts').textContent = concepts.length;
+      document.getElementById('stSubs').textContent = subs.length;
+      document.getElementById('stPending').textContent = `${subs.filter(s => s.status === 'pending').length} đang chờ chấm`;
+      document.getElementById('stAvg').textContent = graded.length
+        ? (graded.reduce((a, b) => a + b.score, 0) / graded.length).toFixed(1)
+        : '—';
+
+      document.getElementById('progNotes').textContent = `${notes.length}/5`;
+      document.getElementById('progNotesBar').style.width = `${Math.min(100, notes.length * 20)}%`;
+      const pct = assignments.length ? Math.round((subs.length / assignments.length) * 100) : 0;
+      document.getElementById('progAsg').textContent = `${Math.min(100, pct)}%`;
+      document.getElementById('progAsgBar').style.width = `${Math.min(100, pct)}%`;
+
+      const tb = document.getElementById('subTable');
+      if (!subs.length) {
+        tb.innerHTML = `<tr><td colspan="4" class="text-center text-muted" style="padding:28px">Bạn chưa nộp đồ án nào.</td></tr>`;
+      } else {
+        tb.innerHTML = subs.map(s => {
+          const asg = assignments.find(a => a.id === s.assignmentId);
+          return `<tr>
+            <td class="mono text-xs">${ArchUI.esc(asg ? asg.code : 'BT')}</td>
+            <td><strong>${ArchUI.esc(s.conceptTitle)}</strong><div class="text-xs text-muted">${ArchUI.esc(s.submittedAt)}</div></td>
+            <td>${ArchUI.statusBadge(s.status)}</td>
+            <td class="mono fw-600">${s.score != null ? s.score + '/10' : '—'}</td>
+          </tr>`;
+        }).join('');
+      }
+    }
+  </script>
+</body>
+</html>

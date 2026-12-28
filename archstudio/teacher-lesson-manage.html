@@ -1,0 +1,218 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Bài giảng — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Giảng viên · CRUD Bài giảng</div>
+            <h1>Quản lý Bài giảng Nguyên lý</h1>
+            <p>Tạo, chỉnh sửa, xuất bản hoặc xóa các bài giảng lý thuyết và liên kết công trình minh họa.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openForm()">+ Thêm bài giảng</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-ico">⌕</span>
+            <input class="form-control" id="searchInput" placeholder="Tìm theo mã, tiêu đề, chủ đề...">
+          </div>
+          <select class="form-control" id="statusFilter" style="width:auto;min-width:170px">
+            <option value="">Tất cả trạng thái</option>
+            <option value="published">Đã xuất bản</option>
+            <option value="draft">Bản nháp</option>
+            <option value="archived">Lưu trữ</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mã</th><th>Tiêu đề bài giảng</th><th>Chủ đề</th><th>Thời lượng</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr></thead>
+              <tbody id="lessonTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="lessonModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Thêm bài giảng mới</h3>
+        <button class="icon-btn" onclick="ArchUI.closeModal('lessonModal')">✕</button>
+      </div>
+      <form id="lessonForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="code">Mã bài giảng <span class="req">*</span></label>
+              <input class="form-control" id="code" placeholder="NL-05" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="duration">Thời lượng</label>
+              <input class="form-control" id="duration" value="45 phút">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="title">Tiêu đề <span class="req">*</span></label>
+            <input class="form-control" id="title" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="category">Chủ đề</label>
+              <select class="form-control" id="category">
+                <option>Nguyên lý thiết kế</option>
+                <option>Vi khí hậu</option>
+                <option>Không gian & Kết cấu</option>
+                <option>Ánh sáng kiến trúc</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="status">Trạng thái</label>
+              <select class="form-control" id="status">
+                <option value="published">Đã xuất bản</option>
+                <option value="draft">Bản nháp</option>
+                <option value="archived">Lưu trữ</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="level">Mức độ</label>
+              <select class="form-control" id="level">
+                <option>Cơ bản</option><option>Trung cấp</option><option>Nâng cao</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="diagramType">Sơ đồ minh họa</label>
+              <select class="form-control" id="diagramType">
+                <option value="golden">Tỷ lệ vàng (φ)</option>
+                <option value="ventilation">Thông gió xuyên phòng</option>
+                <option value="grid">Lưới kết cấu</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="summary">Tóm tắt nội dung <span class="req">*</span></label>
+            <textarea class="form-control" id="summary" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="keyPoints">Ý chính (mỗi dòng 1 ý)</label>
+            <textarea class="form-control" id="keyPoints" placeholder="Nhập các điểm cốt lõi..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="ArchUI.closeModal('lessonModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu bài giảng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['teacher'], 'Quản lý Bài giảng');
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const st = document.getElementById('statusFilter').value;
+      const list = ArchStore.list('lessons').filter(l => {
+        if (st && l.status !== st) return false;
+        if (q && !`${l.code} ${l.title} ${l.category}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const tb = document.getElementById('lessonTable');
+      if (!list.length) {
+        tb.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding:32px">Không tìm thấy bài giảng phù hợp.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = list.map(l => `<tr>
+        <td class="mono fw-600">${ArchUI.esc(l.code)}</td>
+        <td><strong>${ArchUI.esc(l.title)}</strong><div class="text-xs text-muted">Cập nhật: ${ArchUI.esc(l.updatedAt || '—')}</div></td>
+        <td>${ArchUI.esc(l.category)}</td>
+        <td>${ArchUI.esc(l.duration)}</td>
+        <td>${ArchUI.statusBadge(l.status)}</td>
+        <td class="text-right">
+          <button class="btn btn-outline btn-sm" onclick="openForm('${l.id}')">Sửa</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="delItem('${l.id}')">Xóa</button>
+        </td>
+      </tr>`).join('');
+    }
+
+    function openForm(id) {
+      document.getElementById('lessonForm').reset();
+      document.getElementById('editId').value = id || '';
+      document.getElementById('modalTitle').textContent = id ? 'Chỉnh sửa bài giảng' : 'Thêm bài giảng mới';
+      if (id) {
+        const l = ArchStore.get('lessons', id);
+        document.getElementById('code').value = l.code;
+        document.getElementById('title').value = l.title;
+        document.getElementById('category').value = l.category;
+        document.getElementById('duration').value = l.duration;
+        document.getElementById('level').value = l.level;
+        document.getElementById('diagramType').value = l.diagramType || 'golden';
+        document.getElementById('status').value = l.status;
+        document.getElementById('summary').value = l.summary;
+        document.getElementById('keyPoints').value = (l.keyPoints || []).join('\n');
+      }
+      ArchUI.openModal('lessonModal');
+    }
+
+    function delItem(id) {
+      if (!confirm('Bạn có chắc muốn xóa bài giảng này?')) return;
+      ArchStore.remove('lessons', id);
+      ArchUI.toast('Đã xóa bài giảng.', 'info');
+      render();
+    }
+
+    if (user) {
+      document.getElementById('searchInput').addEventListener('input', render);
+      document.getElementById('statusFilter').addEventListener('change', render);
+      document.getElementById('lessonForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editId').value;
+        const payload = {
+          code: document.getElementById('code').value.trim(),
+          title: document.getElementById('title').value.trim(),
+          category: document.getElementById('category').value,
+          duration: document.getElementById('duration').value.trim(),
+          level: document.getElementById('level').value,
+          diagramType: document.getElementById('diagramType').value,
+          status: document.getElementById('status').value,
+          summary: document.getElementById('summary').value.trim(),
+          keyPoints: document.getElementById('keyPoints').value.split('\n').map(s => s.trim()).filter(Boolean),
+          updatedAt: new Date().toISOString().slice(0, 10)
+        };
+        if (id) {
+          ArchStore.update('lessons', id, payload);
+          ArchUI.toast('Đã cập nhật bài giảng!', 'success');
+        } else {
+          ArchStore.create('lessons', payload, 'ls');
+          ArchUI.toast('Đã tạo bài giảng mới!', 'success');
+        }
+        ArchUI.closeModal('lessonModal');
+        render();
+      });
+      render();
+    }
+  </script>
+</body>
+</html>

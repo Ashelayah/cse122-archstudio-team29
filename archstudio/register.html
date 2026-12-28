@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-visual">
+      <a href="index.html" class="brand" style="color:#fff">
+        <span class="brand-mark">
+          <img src="assets/logo-light.png" alt="ArchStudio logo" class="logo-light">
+          <img src="assets/logo-dark.png" alt="ArchStudio logo" class="logo-dark">
+        </span><span>ArchStudio</span>
+      </a>
+      <div>
+        <div class="eyebrow" style="color:#E8A58F">Tham gia học phần</div>
+        <h1 style="color:#fff;font-size:34px;margin-bottom:14px">Tạo tài khoản để lưu phác thảo & nộp đồ án.</h1>
+        <p style="color:#B5C2CA;max-width:420px">Mọi tài khoản mới được lưu trong mock API LocalStorage và xuất hiện ngay trong trang Quản trị người dùng.</p>
+      </div>
+      <div class="text-xs" style="color:#8EA0AC">ArchStudio · CSE122</div>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        <a href="index.html" class="text-sm text-muted" style="display:inline-block;margin-bottom:16px">← Về trang chủ</a>
+        <h2 style="font-family:var(--font-serif);font-size:28px;margin-bottom:6px">Đăng ký tài khoản</h2>
+        <p class="text-sm mb-4">Điền thông tin cơ bản để bắt đầu sử dụng ArchStudio.</p>
+        <div id="regError" class="alert alert-danger hidden"></div>
+
+        <form id="regForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="name">Họ và tên <span class="req">*</span></label>
+            <input class="form-control" id="name" placeholder="Ví dụ: Lê Gia Huy" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email <span class="req">*</span></label>
+            <input class="form-control" id="email" type="email" placeholder="ten@archstudio.edu.vn" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="role">Vai trò</label>
+              <select class="form-control" id="role">
+                <option value="student">Sinh viên</option>
+                <option value="teacher">Giảng viên</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="className">Lớp / Bộ môn</label>
+              <input class="form-control" id="className" value="KT-K67A">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="password">Mật khẩu <span class="req">*</span></label>
+              <input class="form-control" id="password" type="password" placeholder="Tối thiểu 3 ký tự" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirm">Xác nhận mật khẩu <span class="req">*</span></label>
+              <input class="form-control" id="confirm" type="password" placeholder="Nhập lại mật khẩu" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-full btn-lg">Tạo tài khoản</button>
+        </form>
+        <p class="text-sm text-center mt-4">Đã có tài khoản? <a href="login.html" class="fw-600">Đăng nhập</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.getElementById('regForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const role = document.getElementById('role').value;
+      const className = document.getElementById('className').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+      const err = document.getElementById('regError');
+      err.classList.add('hidden');
+
+      if (!name || !email.includes('@')) {
+        err.textContent = 'Vui lòng nhập họ tên và email hợp lệ.';
+        err.classList.remove('hidden'); return;
+      }
+      if (password.length < 3 || password !== confirm) {
+        err.textContent = 'Mật khẩu tối thiểu 3 ký tự và phải trùng khớp.';
+        err.classList.remove('hidden'); return;
+      }
+      const res = ArchStore.register({ name, email, password, role, className });
+      if (!res.ok) {
+        err.textContent = res.message;
+        err.classList.remove('hidden'); return;
+      }
+      location.href = ArchStore.homeForRole(res.user.role);
+    });
+  </script>
+</body>
+</html>
