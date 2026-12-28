@@ -108,6 +108,7 @@ p {
   isolation: isolate;          /* keeps z-index layers contained */
 }
 
+
 .hero-video {
   position: absolute;
   inset: 0;                    /* was top:-40px, which left a gap at the bottom */
