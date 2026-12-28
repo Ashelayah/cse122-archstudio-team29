@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Concept Studio — ArchStudio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Sinh viên · Studio phác thảo</div>
+            <h1>Concept Studio theo từng bước</h1>
+            <p>Phác thảo ý tưởng trên lưới kiến trúc, chọn vật liệu phù hợp khí hậu – ngân sách và lưu bản nháp.</p>
+          </div>
+          <div class="flex gap-2 wrap">
+            <button class="btn btn-outline" id="newBtn">+ Concept mới</button>
+            <button class="btn btn-blueprint" id="aiSuggestBtn">✦ Gợi ý AI nhanh</button>
+            <button class="btn btn-primary" id="saveBtn">Lưu Concept</button>
+          </div>
+        </div>
+
+        <div class="stepper" id="stepper">
+          <div class="step-item active" data-step="1"><span class="step-num">1</span><div><div class="text-xs text-muted">Bước 1</div><strong class="text-sm">Bối cảnh & Đề bài</strong></div></div>
+          <div class="step-item" data-step="2"><span class="step-num">2</span><div><div class="text-xs text-muted">Bước 2</div><strong class="text-sm">Phác thảo khối</strong></div></div>
+          <div class="step-item" data-step="3"><span class="step-num">3</span><div><div class="text-xs text-muted">Bước 3</div><strong class="text-sm">Chọn vật liệu</strong></div></div>
+          <div class="step-item" data-step="4"><span class="step-num">4</span><div><div class="text-xs text-muted">Bước 4</div><strong class="text-sm">Thuyết minh & Lưu</strong></div></div>
+        </div>
+
+        <div class="grid grid-sidebar">
+          <div>
+            <div class="studio-canvas-wrap mb-4">
+              <div class="studio-tools">
+                <button class="tool-btn active" data-tool="pen">✎ Bút phác</button>
+                <button class="tool-btn" data-tool="line">╱ Đường thẳng</button>
+                <button class="tool-btn" data-tool="rect">▭ Hình khối</button>
+                <button class="tool-btn" data-tool="erase">⌫ Tẩy</button>
+                <span style="width:1px;height:20px;background:var(--border);margin:0 4px"></span>
+                <span class="swatch active" data-color="#1E4E5F" style="background:#1E4E5F" title="Blueprint"></span>
+                <span class="swatch" data-color="#C45D3E" style="background:#C45D3E" title="Terracotta"></span>
+                <span class="swatch" data-color="#1A1D20" style="background:#1A1D20" title="Mực đen"></span>
+                <span class="swatch" data-color="#B0894A" style="background:#B0894A" title="Gỗ/Tre"></span>
+                <span style="width:1px;height:20px;background:var(--border);margin:0 4px"></span>
+                <button class="tool-btn" id="gridToggle">Lưới: Bật</button>
+                <button class="tool-btn" id="clearCanvas">Xóa nét vẽ</button>
+              </div>
+              <canvas id="sketchCanvas" width="840" height="440"></canvas>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Concept đã lưu của tôi</h3></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Tên Concept</th><th>Ngân sách</th><th>Bước</th><th>Cập nhật</th><th>Thao tác</th></tr></thead>
+                  <tbody id="savedTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="align-self:start">
+            <div class="card-head"><h3>Thông tin Concept</h3></div>
+            <div class="card-body">
+              <input type="hidden" id="conceptId">
+              <div class="form-group">
+                <label class="form-label" for="title">Tên ý tưởng thiết kế <span class="req">*</span></label>
+                <input class="form-control" id="title" placeholder="Ví dụ: Nhà Vườn Gió Xuyên">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="siteContext">Bối cảnh khu đất & khí hậu</label>
+                <input class="form-control" id="siteContext" placeholder="VD: Đất 6x20m hướng Tây Nam, nắng gắt...">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="budget">Mức ngân sách dự kiến</label>
+                <select class="form-control" id="budget">
+                  <option value="Thấp">Thấp (ưu tiên vật liệu địa phương)</option>
+                  <option value="Trung bình">Trung bình</option>
+                  <option value="Cao">Cao</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Vật liệu đề xuất</label>
+                <div class="chip-row" id="matChips"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="notes">Thuyết minh ý tưởng</label>
+                <textarea class="form-control" id="notes" placeholder="Trình bày giải pháp thông gió, ánh sáng và tổ chức không gian..."></textarea>
+              </div>
+              <div id="aiHintBox" class="alert alert-info hidden"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data-seed.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['student'], 'Concept Studio');
+    let currentStep = 1;
+    let selectedMats = new Set();
+
+    // Canvas setup
+    const canvas = document.getElementById('sketchCanvas');
+    const ctx = canvas.getContext('2d');
+    let tool = 'pen';
+    let color = '#1E4E5F';
+    let drawing = false;
+    let showGrid = ArchStore.getSettings().gridOverlay !== false;
+    let startX = 0, startY = 0;
+    let snapshot = null;
+
+    function drawBackground() {
+      ctx.save();
+      ctx.fillStyle = '#FFFDF8';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (showGrid) {
+        ctx.strokeStyle = 'rgba(30,78,95,0.10)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= canvas.width; x += 28) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = 0; y <= canvas.height; y += 28) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (cx - r.left) * (canvas.width / r.width),
+        y: (cy - r.top) * (canvas.height / r.height)
+      };
+    }
+
+    function startDraw(e) {
+      drawing = true;
+      const p = getPos(e);
+      startX = p.x; startY = p.y;
+      snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      if (tool === 'pen' || tool === 'erase') {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      }
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineWidth = tool === 'erase' ? 18 : 2.6;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = tool === 'erase' ? '#FFFDF8' : color;
+      if (tool === 'pen' || tool === 'erase') {
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      } else if (tool === 'line') {
+        ctx.putImageData(snapshot, 0, 0);
+        ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(p.x, p.y); ctx.stroke();
+      } else if (tool === 'rect') {
+        ctx.putImageData(snapshot, 0, 0);
+        ctx.strokeRect(startX, startY, p.x - startX, p.y - startY);
+      }
+    }
+
+    function endDraw() { drawing = false; }
+
+    function renderMatChips() {
+      const mats = ArchStore.list('materials').filter(m => m.status === 'approved');
+      document.getElementById('matChips').innerHTML = mats.map(m => `
+        <button type="button" class="chip ${selectedMats.has(m.name) ? 'active' : ''}" onclick="toggleMat('${ArchUI.esc(m.name)}')">${ArchUI.esc(m.name)}</button>
+      `).join('');
+    }
+
+    function toggleMat(name) {
+      if (selectedMats.has(name)) selectedMats.delete(name);
+      else selectedMats.add(name);
+      renderMatChips();
+    }
+
+    function setStep(s) {
+      currentStep = s;
+      document.querySelectorAll('.step-item').forEach(el => {
+        const n = Number(el.dataset.step);
+        el.classList.toggle('active', n === s);
+        el.classList.toggle('done', n < s);
+      });
+    }
+
+    function renderSaved() {
+      const list = ArchStore.list('concepts').filter(c => c.studentId === user.id);
+      const tb = document.getElementById('savedTable');
+      if (!list.length) {
+        tb.innerHTML = `<tr><td colspan="5" class="text-center text-muted" style="padding:20px">Chưa có concept nào được lưu.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = list.map(c => `<tr>
+        <td><strong>${ArchUI.esc(c.title)}</strong></td>
+        <td><span class="badge badge-neutral">${ArchUI.esc(c.budget)}</span></td>
+        <td class="mono">B${c.step}/4</td>
+        <td class="text-xs text-muted">${ArchUI.esc(c.updatedAt)}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="loadConcept('${c.id}')">Mở</button></td>
+      </tr>`).join('');
+    }
+
+    function loadConcept(id) {
+      const c = ArchStore.get('concepts', id);
+      if (!c) return;
+      document.getElementById('conceptId').value = c.id;
+      document.getElementById('title').value = c.title;
+      document.getElementById('siteContext').value = c.siteContext || '';
+      document.getElementById('budget').value = c.budget || 'Trung bình';
+      document.getElementById('notes').value = c.notes || '';
+      selectedMats = new Set(c.selectedMaterials || []);
+      renderMatChips();
+      setStep(c.step || 1);
+      if (c.sketchData) {
+        const img = new Image();
+        img.onload = () => { drawBackground(); ctx.drawImage(img, 0, 0); };
+        img.src = c.sketchData;
+      }
+      ArchUI.toast(`Đã mở concept "${c.title}".`, 'info');
+    }
+
+    if (user) {
+      drawBackground();
+      document.getElementById('gridToggle').textContent = `Lưới: ${showGrid ? 'Bật' : 'Tắt'}`;
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+
+      document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          tool = btn.dataset.tool;
+        });
+      });
+      document.querySelectorAll('.swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+          sw.classList.add('active');
+          color = sw.dataset.color;
+        });
+      });
+      document.getElementById('gridToggle').addEventListener('click', () => {
+        showGrid = !showGrid;
+        document.getElementById('gridToggle').textContent = `Lưới: ${showGrid ? 'Bật' : 'Tắt'}`;
+        drawBackground();
+      });
+      document.getElementById('clearCanvas').addEventListener('click', drawBackground);
+      document.querySelectorAll('.step-item').forEach(el => {
+        el.addEventListener('click', () => setStep(Number(el.dataset.step)));
+      });
+
+      document.getElementById('newBtn').addEventListener('click', () => {
+        document.getElementById('conceptId').value = '';
+        document.getElementById('title').value = '';
+        document.getElementById('siteContext').value = '';
+        document.getElementById('notes').value = '';
+        selectedMats.clear();
+        renderMatChips();
+        drawBackground();
+        setStep(1);
+      });
+
+      document.getElementById('aiSuggestBtn').addEventListener('click', () => {
+        const b = document.getElementById('budget').value;
+        const box = document.getElementById('aiHintBox');
+        const tip = b === 'Thấp'
+          ? 'Gợi ý AI (mô phỏng): Ưu tiên Tre tầm vông + Gạch bông gió đất nung, thiết kế sân trong nhỏ 3x3m để tiết kiệm điện làm mát.'
+          : b === 'Trung bình'
+          ? 'Gợi ý AI (mô phỏng): Kết hợp Gạch bông gió ở mặt hướng Tây và mái dốc thoát nước nhanh; bố trí hành lang thông gió chéo.'
+          : 'Gợi ý AI (mô phỏng): Dùng khối Console vươn che nắng kết hợp Kính hộp Low-E và Bê tông trần để tạo thẩm mỹ hiện đại bền vững.';
+        box.textContent = tip;
+        box.classList.remove('hidden');
+        ArchUI.toast('Đã tạo gợi ý phối cảnh & vật liệu!', 'info');
+      });
+
+      document.getElementById('saveBtn').addEventListener('click', () => {
+        const title = document.getElementById('title').value.trim();
+        if (!title) {
+          ArchUI.toast('Vui lòng nhập tên ý tưởng thiết kế trước khi lưu.', 'error');
+          return;
+        }
+        const payload = {
+          studentId: user.id,
+          title,
+          step: currentStep,
+          siteContext: document.getElementById('siteContext').value.trim(),
+          budget: document.getElementById('budget').value,
+          selectedMaterials: Array.from(selectedMats),
+          notes: document.getElementById('notes').value.trim(),
+          sketchData: canvas.toDataURL('image/png'),
+          status: 'draft',
+          updatedAt: new Date().toISOString().slice(0, 10)
+        };
+        const cid = document.getElementById('conceptId').value;
+        if (cid) ArchStore.update('concepts', cid, payload);
+        else {
+          const created = ArchStore.create('concepts', payload, 'c');
+          document.getElementById('conceptId').value = created.id;
+        }
+        ArchUI.toast('Đã lưu Concept vào Studio!', 'success');
+        renderSaved();
+      });
+
+      renderMatChips();
+      renderSaved();
+    }
+  </script>
+</body>
+</html>

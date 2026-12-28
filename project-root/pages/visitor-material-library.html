@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thư viện Vật liệu Kiến trúc — ArchStudio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header id="pubNav"></header>
+  <main class="container" style="padding:40px 24px 64px">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Khách · Tra cứu công khai</div>
+        <h1>Thư viện Vật liệu Kiến trúc</h1>
+        <p>Tra cứu nhanh vật liệu đã được Admin kiểm duyệt kèm chỉ số bền vững, độ bền, cách nhiệt và đơn giá tham khảo.</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-ico">⌕</span>
+        <input class="form-control" id="searchInput" placeholder="Tìm theo tên vật liệu, khí hậu, ghi chú...">
+      </div>
+      <select class="form-control" id="catFilter" style="width:auto;min-width:180px">
+        <option value="">Tất cả nhóm vật liệu</option>
+        <option value="Gạch & Đá">Gạch & Đá</option>
+        <option value="Gỗ & Tre">Gỗ & Tre</option>
+        <option value="Kết cấu & Mặt đứng">Kết cấu & Mặt đứng</option>
+        <option value="Kính & Kim loại">Kính & Kim loại</option>
+      </select>
+      <select class="form-control" id="budgetFilter" style="width:auto;min-width:160px">
+        <option value="">Tất cả ngân sách</option>
+        <option value="Thấp">Thấp</option>
+        <option value="Trung bình">Trung bình</option>
+        <option value="Cao">Cao</option>
+      </select>
+    </div>
+
+    <div class="grid grid-3" id="matGrid"></div>
+  </main>
+  <footer id="siteFooter"></footer>
+
+  <script src="../js/data-seed.js"></script>
+  <script src="../js/artwork.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    ArchUI.mountPublicNav();
+    ArchUI.mountFooter();
+
+    function meter(label, val, cls) {
+      return `
+        <div style="margin-bottom:8px">
+          <div class="flex justify-between text-xs mb-1"><span class="text-muted">${label}</span><span class="mono fw-600">${val}%</span></div>
+          <div class="progress ${cls || ''}"><span style="width:${val}%"></span></div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('catFilter').value;
+      const budget = document.getElementById('budgetFilter').value;
+      const list = ArchStore.list('materials').filter(m => {
+        if (m.status !== 'approved') return false;
+        if (cat && m.category !== cat) return false;
+        if (budget && m.budgetTier !== budget) return false;
+        if (q && !`${m.name} ${m.climate} ${m.notes}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById('matGrid');
+      if (!list.length) {
+        grid.className = '';
+        grid.innerHTML = ArchUI.renderEmpty('◩', 'Không tìm thấy vật liệu', 'Thử chọn lại nhóm vật liệu hoặc mức ngân sách khác.');
+        return;
+      }
+      grid.className = 'grid grid-3';
+      grid.innerHTML = list.map(m => `
+        <article class="card card-hover">
+          <div style="height:120px;overflow:hidden">${ArchArt.materialSwatch(m.pattern, m.color)}</div>
+          <div class="card-body">
+            <div class="flex justify-between items-center mb-1">
+              <span class="mono text-xs text-muted">${ArchUI.esc(m.code)} · ${ArchUI.esc(m.category)}</span>
+              <span class="badge badge-info">${ArchUI.esc(m.climate)}</span>
+            </div>
+            <h3 style="font-size:17px">${ArchUI.esc(m.name)}</h3>
+            <p class="text-sm mb-3">${ArchUI.esc(m.notes)}</p>
+            ${meter('Bền vững', m.sustainability, 'success')}
+            ${meter('Độ bền kết cấu', m.durability, '')}
+            ${meter('Cách nhiệt', m.thermal, 'accent')}
+            <div class="flex justify-between items-center mt-3" style="padding-top:10px;border-top:1px solid var(--border)">
+              <span class="badge badge-neutral">${ArchUI.esc(m.budgetTier)}</span>
+              <strong class="mono text-sm">${ArchUI.esc(m.costPerM2)}</strong>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('catFilter').addEventListener('change', render);
+    document.getElementById('budgetFilter').addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>

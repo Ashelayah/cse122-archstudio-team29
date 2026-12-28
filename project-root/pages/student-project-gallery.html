@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery Công trình & Ghi chú — ArchStudio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Sinh viên · Tham khảo & Ghi chú</div>
+            <h1>Gallery Công trình & Điểm nhấn</h1>
+            <p>Phân tích phối cảnh, bấm các điểm ghim kỹ thuật và lưu ghi chú cá nhân cho đồ án.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-ico">⌕</span>
+            <input class="form-control" id="searchInput" placeholder="Tìm công trình, khí hậu, vật liệu...">
+          </div>
+          <select class="form-control" id="typeFilter" style="width:auto;min-width:170px">
+            <option value="">Tất cả loại hình</option>
+            <option value="Nhà ở">Nhà ở</option>
+            <option value="Công cộng">Công cộng</option>
+            <option value="Thương mại">Thương mại</option>
+          </select>
+        </div>
+
+        <div class="grid grid-3" id="projGrid"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3 id="modalTitle">Chi tiết công trình</h3>
+        <button class="icon-btn" onclick="ArchUI.closeModal('detailModal')">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="../js/data-seed.js"></script>
+  <script src="../js/artwork.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['student'], 'Gallery Công trình & Ghi chú');
+    let currentProjectId = null;
+
+    function renderGrid() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const type = document.getElementById('typeFilter').value;
+      const notes = ArchStore.list('studentNotes').filter(n => n.studentId === user.id);
+      const list = ArchStore.list('projects').filter(p => {
+        if (p.status !== 'approved') return false;
+        if (type && p.type !== type) return false;
+        if (q && !`${p.title} ${p.climate} ${p.location} ${(p.materials || []).join(' ')}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById('projGrid');
+      if (!list.length) {
+        grid.className = '';
+        grid.innerHTML = ArchUI.renderEmpty('⊞', 'Không có công trình phù hợp', 'Hãy thử từ khóa khác.');
+        return;
+      }
+      grid.className = 'grid grid-3';
+      grid.innerHTML = list.map(p => {
+        const cnt = notes.filter(n => n.projectId === p.id).length;
+        return `<article class="card card-hover" style="cursor:pointer" onclick="openDetail('${p.id}')">
+          <div class="proj-media">
+            ${ArchArt.projectSVG(p.artType, p.palette, p.code)}
+            <span class="proj-media-tag">${ArchUI.esc(p.type)}${cnt ? ` · ${cnt} ghi chú` : ''}</span>
+          </div>
+          <div class="card-body">
+            <div class="text-xs text-muted mono mb-1">${ArchUI.esc(p.location)} · ${p.year}</div>
+            <h3 style="font-size:17px">${ArchUI.esc(p.title)}</h3>
+            <p class="text-sm mb-3">${ArchUI.esc(p.description)}</p>
+            <div class="flex justify-between items-center">
+              <span class="badge badge-info">${ArchUI.esc(p.budget)}</span>
+              <span class="text-sm fw-600" style="color:var(--accent)">Phân tích & Ghi chú →</span>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function openDetail(id) {
+      currentProjectId = id;
+      const p = ArchStore.get('projects', id);
+      if (!p) return;
+      document.getElementById('modalTitle').textContent = `${p.code} — ${p.title}`;
+      const hotspots = p.hotspots || [];
+      const myNotes = ArchStore.list('studentNotes').filter(n => n.studentId === user.id && n.projectId === id);
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="hotspot-stage mb-3">
+          ${ArchArt.projectSVG(p.artType, p.palette, p.code + ' · BẤM ĐIỂM NHẤN ĐỂ XEM PHÂN TÍCH')}
+          ${hotspots.map((h, i) => `<button class="hotspot-pin" style="left:${h.x}%;top:${h.y}%" onclick="selectPin(${i})">${i + 1}</button>`).join('')}
+        </div>
+        <div id="pinBox" class="alert alert-info mb-4"><span>Chọn nút số <strong>1–${hotspots.length}</strong> trên bản vẽ để xem ghi chú chuyên môn của giảng viên.</span></div>
+        <div class="mb-4">
+          <div class="text-xs text-muted mb-2">Vật liệu chính</div>
+          <div class="flex gap-2 wrap">${(p.materials || []).map(m => `<span class="badge badge-neutral">${ArchUI.esc(m)}</span>`).join('')}</div>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0">
+        <h4 class="mb-2">Ghi chú học tập cá nhân (${myNotes.length})</h4>
+        <div id="notesList" class="mb-3">
+          ${myNotes.length ? myNotes.map(n => `
+            <div style="padding:10px 12px;background:#FAF8F5;border:1px solid var(--border);border-radius:6px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px">
+              <div><div class="text-sm">${ArchUI.esc(n.text)}</div><div class="text-xs text-muted">${n.createdAt}</div></div>
+              <button class="btn btn-ghost btn-sm" onclick="delNote('${n.id}')">Xóa</button>
+            </div>
+          `).join('') : '<p class="text-sm text-muted">Chưa có ghi chú nào cho công trình này.</p>'}
+        </div>
+        <form onsubmit="addNote(event)" class="flex gap-2">
+          <input class="form-control" id="noteInput" placeholder="Ghi lại ý tưởng tỷ lệ, vật liệu hoặc kết cấu..." required>
+          <button class="btn btn-primary" type="submit">Lưu ghi chú</button>
+        </form>
+      `;
+      ArchUI.openModal('detailModal');
+    }
+
+    function selectPin(i) {
+      const p = ArchStore.get('projects', currentProjectId);
+      const h = p && p.hotspots && p.hotspots[i];
+      if (!h) return;
+      document.getElementById('pinBox').innerHTML = `<span><strong>#${i + 1} ${ArchUI.esc(h.title)}:</strong> ${ArchUI.esc(h.note)}</span>`;
+    }
+
+    function addNote(e) {
+      e.preventDefault();
+      const input = document.getElementById('noteInput');
+      const text = input.value.trim();
+      if (!text) return;
+      ArchStore.create('studentNotes', {
+        studentId: user.id,
+        projectId: currentProjectId,
+        text,
+        createdAt: new Date().toISOString().slice(0, 10)
+      }, 'n');
+      ArchUI.toast('Đã lưu ghi chú công trình!', 'success');
+      openDetail(currentProjectId);
+      renderGrid();
+    }
+
+    function delNote(noteId) {
+      ArchStore.remove('studentNotes', noteId);
+      ArchUI.toast('Đã xóa ghi chú.', 'info');
+      openDetail(currentProjectId);
+      renderGrid();
+    }
+
+    if (user) {
+      document.getElementById('searchInput').addEventListener('input', renderGrid);
+      document.getElementById('typeFilter').addEventListener('change', renderGrid);
+      renderGrid();
+      const pid = new URLSearchParams(location.search).get('id');
+      if (pid) openDetail(pid);
+    }
+  </script>
+</body>
+</html>

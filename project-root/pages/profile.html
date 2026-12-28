@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hồ sơ cá nhân — ArchStudio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Tài khoản</div>
+            <h1>Hồ sơ cá nhân</h1>
+            <p>Cập nhật thông tin hiển thị và xem vai trò của bạn trong hệ thống.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-sidebar-l">
+          <div class="card">
+            <div class="card-body text-center" style="padding:28px 20px">
+              <div class="avatar avatar-lg" id="profAvatar" style="margin:0 auto 14px">AS</div>
+              <h3 id="profName" style="font-size:19px">—</h3>
+              <div id="profRole" class="mb-2"></div>
+              <p class="text-sm text-muted" id="profEmail">—</p>
+              <div class="text-xs text-muted mono mt-3" id="profJoined"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Thông tin chi tiết</h3></div>
+            <div class="card-body">
+              <form id="profileForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="name">Họ và tên</label>
+                    <input class="form-control" id="name" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="email">Email (chỉ đọc)</label>
+                    <input class="form-control" id="email" disabled>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="classOrDept">Lớp / Bộ môn</label>
+                    <input class="form-control" id="classOrDept">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="code">Mã định danh</label>
+                    <input class="form-control" id="code" disabled>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="bio">Giới thiệu ngắn</label>
+                  <textarea class="form-control" id="bio"></textarea>
+                </div>
+                <div class="flex justify-between items-center wrap gap-2">
+                  <span class="text-xs text-muted">Lưu trực tiếp vào Mock API (LocalStorage)</span>
+                  <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data-seed.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['student', 'teacher', 'admin'], 'Hồ sơ cá nhân');
+    if (user) {
+      function hydrate(u) {
+        document.getElementById('profAvatar').textContent = ArchUI.initials(u.name);
+        document.getElementById('profName').textContent = u.name;
+        document.getElementById('profRole').innerHTML = ArchUI.roleBadge(u.role);
+        document.getElementById('profEmail').textContent = u.email;
+        document.getElementById('profJoined').textContent = 'Tham gia: ' + (u.joinedAt || '2026-09-01');
+        document.getElementById('name').value = u.name || '';
+        document.getElementById('email').value = u.email || '';
+        document.getElementById('classOrDept').value = u.className || u.department || '';
+        document.getElementById('code').value = u.studentCode || u.id.toUpperCase();
+        document.getElementById('bio').value = u.bio || '';
+      }
+      hydrate(user);
+
+      document.getElementById('profileForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const patch = {
+          name: document.getElementById('name').value.trim(),
+          bio: document.getElementById('bio').value.trim()
+        };
+        if (user.role === 'student') patch.className = document.getElementById('classOrDept').value.trim();
+        else patch.department = document.getElementById('classOrDept').value.trim();
+
+        const updated = ArchStore.update('users', user.id, patch);
+        ArchStore.setUser(updated);
+        hydrate(updated);
+        ArchUI.mountAppShell(updated, 'Hồ sơ cá nhân');
+        ArchUI.toast('Đã cập nhật hồ sơ cá nhân!', 'success');
+      });
+    }
+  </script>
+</body>
+</html>

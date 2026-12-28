@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tổng quan môn Kiến trúc — ArchStudio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header id="pubNav"></header>
+  <main>
+    <section class="drafting-grid" style="padding:48px 0;border-bottom:1px solid var(--border)">
+      <div class="container">
+        <div class="eyebrow">Khách · Giới thiệu môn học</div>
+        <h1 style="font-size:38px;margin-bottom:10px">Tổng quan Học phần Kiến trúc</h1>
+        <p style="max-width:680px;font-size:16px">Lộ trình học kết hợp giữa nguyên lý thẩm mỹ – không gian và kỹ thuật khí hậu – vật liệu, được số hóa để sinh viên dễ tra cứu và thực hành từng bước.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid grid-3 mb-6">
+          <div class="stat-card">
+            <div><div class="stat-label">Bài giảng nguyên lý</div><div class="stat-value" id="cntLessons">0</div><div class="stat-sub">Kèm sơ đồ minh họa</div></div>
+            <div class="stat-icon">◫</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Công trình mẫu đã duyệt</div><div class="stat-value" id="cntProjects">0</div><div class="stat-sub">Có điểm nhấn phân tích</div></div>
+            <div class="stat-icon accent">⊞</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Vật liệu tiêu chuẩn</div><div class="stat-value" id="cntMaterials">0</div><div class="stat-sub">Phân theo khí hậu & ngân sách</div></div>
+            <div class="stat-icon success">◩</div>
+          </div>
+        </div>
+
+        <h2 style="font-family:var(--font-serif);font-size:26px;margin-bottom:18px">Lộ trình học tập 4 giai đoạn</h2>
+        <div class="grid grid-2" id="roadmapGrid"></div>
+
+        <div class="card mt-6" style="background:var(--blueprint);color:#fff;border:none">
+          <div class="card-body flex justify-between items-center wrap gap-4" style="padding:28px">
+            <div>
+              <h3 style="color:#fff;font-size:21px">Sẵn sàng bắt đầu phác thảo concept đầu tiên?</h3>
+              <p style="color:#CFE0E6;margin:0">Đăng nhập bằng tài khoản sinh viên demo để mở Concept Studio và làm bài tập thiết kế.</p>
+            </div>
+            <a href="login.html?demo=student" class="btn btn-primary btn-lg">Vào Studio ngay</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="siteFooter"></footer>
+
+  <script src="../js/data-seed.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    ArchUI.mountPublicNav();
+    ArchUI.mountFooter();
+
+    const lessons = ArchStore.list('lessons').filter(l => l.status === 'published');
+    const projects = ArchStore.list('projects').filter(p => p.status === 'approved');
+    const materials = ArchStore.list('materials').filter(m => m.status === 'approved');
+
+    document.getElementById('cntLessons').textContent = lessons.length;
+    document.getElementById('cntProjects').textContent = projects.length;
+    document.getElementById('cntMaterials').textContent = materials.length;
+
+    document.getElementById('roadmapGrid').innerHTML = lessons.map((l, idx) => `
+      <div class="card">
+        <div class="card-body">
+          <div class="flex justify-between items-center mb-2">
+            <span class="mono text-xs fw-600" style="color:var(--accent)">CHƯƠNG 0${idx + 1} · ${ArchUI.esc(l.code)}</span>
+            <span class="badge badge-info">${ArchUI.esc(l.duration)}</span>
+          </div>
+          <h3 style="font-size:18px">${ArchUI.esc(l.title)}</h3>
+          <p class="text-sm">${ArchUI.esc(l.summary)}</p>
+          <div class="flex justify-between items-center mt-3">
+            <span class="badge badge-neutral">${ArchUI.esc(l.level)}</span>
+            <a href="login.html?demo=student" class="text-sm fw-600">Học bài này →</a>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>

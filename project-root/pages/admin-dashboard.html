@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị Hệ thống — ArchStudio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Quản trị viên · SV3</div>
+            <h1>Bảng điều khiển Quản trị</h1>
+            <p>Theo dõi tổng thể người dùng, thư viện vật liệu, công trình mẫu và trạng thái duyệt.</p>
+          </div>
+          <div class="flex gap-2 wrap">
+            <a href="admin-user-management.html" class="btn btn-outline">Quản lý người dùng</a>
+            <a href="admin-material-management.html" class="btn btn-primary">Duyệt vật liệu</a>
+          </div>
+        </div>
+
+        <div class="grid grid-4 mb-6">
+          <div class="stat-card">
+            <div><div class="stat-label">Tổng tài khoản</div><div class="stat-value" id="cUsers">0</div><div class="stat-sub" id="cUsersAct">0 đang hoạt động</div></div>
+            <div class="stat-icon">◉</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Vật liệu chờ duyệt</div><div class="stat-value" id="cMatPend">0</div><div class="stat-sub">Cần kiểm định</div></div>
+            <div class="stat-icon warning">◩</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Công trình mẫu</div><div class="stat-value" id="cProj">0</div><div class="stat-sub" id="cProjPend">0 đang chờ</div></div>
+            <div class="stat-icon accent">⊞</div>
+          </div>
+          <div class="stat-card">
+            <div><div class="stat-label">Đồ án đã nộp</div><div class="stat-value" id="cSubs">0</div><div class="stat-sub">Trong học kỳ hiện tại</div></div>
+            <div class="stat-icon success">☑</div>
+          </div>
+        </div>
+
+        <div class="grid grid-sidebar">
+          <div class="card">
+            <div class="card-head">
+              <h3>Hàng đợi duyệt công trình mẫu</h3>
+              <span class="badge badge-warning" id="projQueueBadge">0 mục</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mã</th><th>Tên công trình</th><th>Địa điểm</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr></thead>
+                <tbody id="projQueue"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Phân bố vai trò</h3></div>
+            <div class="card-body" id="roleChart"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data-seed.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['admin'], 'Quản trị Hệ thống');
+
+    function render() {
+      const users = ArchStore.list('users');
+      const mats = ArchStore.list('materials');
+      const projs = ArchStore.list('projects');
+      const subs = ArchStore.list('submissions');
+
+      document.getElementById('cUsers').textContent = users.length;
+      document.getElementById('cUsersAct').textContent = `${users.filter(u => u.status === 'active').length} đang hoạt động`;
+      document.getElementById('cMatPend').textContent = mats.filter(m => m.status === 'pending').length;
+      document.getElementById('cProj').textContent = projs.length;
+      const pendProjs = projs.filter(p => p.status === 'pending');
+      document.getElementById('cProjPend').textContent = `${pendProjs.length} đang chờ`;
+      document.getElementById('projQueueBadge').textContent = `${pendProjs.length} chờ duyệt`;
+      document.getElementById('cSubs').textContent = subs.length;
+
+      const tb = document.getElementById('projQueue');
+      tb.innerHTML = projs.map(p => `<tr>
+        <td class="mono text-xs">${ArchUI.esc(p.code)}</td>
+        <td><strong>${ArchUI.esc(p.title)}</strong></td>
+        <td class="text-sm text-muted">${ArchUI.esc(p.location)}</td>
+        <td>${ArchUI.statusBadge(p.status)}</td>
+        <td class="text-right">
+          ${p.status !== 'approved' ? `<button class="btn btn-success btn-sm" onclick="setProjStatus('${p.id}','approved')">Duyệt</button>` : ''}
+          ${p.status !== 'rejected' ? `<button class="btn btn-outline btn-sm" onclick="setProjStatus('${p.id}','rejected')">Từ chối</button>` : ''}
+        </td>
+      </tr>`).join('');
+
+      const counts = [
+        ['Sinh viên', users.filter(u => u.role === 'student').length, ''],
+        ['Giảng viên', users.filter(u => u.role === 'teacher').length, 'accent'],
+        ['Quản trị viên', users.filter(u => u.role === 'admin').length, 'success']
+      ];
+      document.getElementById('roleChart').innerHTML = counts.map(([label, n, cls]) => {
+        const pct = users.length ? Math.round((n / users.length) * 100) : 0;
+        return `<div class="mb-4">
+          <div class="flex justify-between text-sm mb-2"><span>${label}</span><strong class="mono">${n} (${pct}%)</strong></div>
+          <div class="progress ${cls}"><span style="width:${pct}%"></span></div>
+        </div>`;
+      }).join('');
+    }
+
+    function setProjStatus(id, status) {
+      ArchStore.update('projects', id, { status });
+      ArchUI.toast(status === 'approved' ? 'Đã duyệt công trình mẫu!' : 'Đã từ chối công trình.', status === 'approved' ? 'success' : 'warning');
+      render();
+    }
+
+    if (user) render();
+  </script>
+</body>
+</html>

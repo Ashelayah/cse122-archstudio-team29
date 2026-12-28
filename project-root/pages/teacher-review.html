@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chấm đồ án & Phản hồi — ArchStudio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Giảng viên · Đánh giá & Phản hồi</div>
+            <h1>Chấm đồ án Sinh viên</h1>
+            <p>Xem thuyết minh, đối chiếu rubric, nhập điểm và trả phản hồi sớm cho từng đồ án.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-sidebar-l">
+          <div class="card" style="align-self:start">
+            <div class="card-head"><h3>Danh sách bài nộp</h3></div>
+            <div id="subList"></div>
+          </div>
+
+          <div class="card" id="reviewPane"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data-seed.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['teacher'], 'Chấm đồ án & Phản hồi');
+    let activeId = new URLSearchParams(location.search).get('id');
+
+    function renderList() {
+      const subs = ArchStore.list('submissions');
+      if (!activeId && subs[0]) activeId = subs[0].id;
+      document.getElementById('subList').innerHTML = subs.map(s => `
+        <button type="button" onclick="selectSub('${s.id}')" style="width:100%;text-align:left;padding:14px 16px;border:none;border-bottom:1px solid var(--border);background:${s.id === activeId ? 'var(--accent-soft)' : '#fff'};cursor:pointer">
+          <div class="flex justify-between items-center mb-1">
+            <strong>${ArchUI.esc(s.studentName)}</strong>
+            ${ArchUI.statusBadge(s.status)}
+          </div>
+          <div class="text-sm text-muted">${ArchUI.esc(s.conceptTitle)}</div>
+          <div class="text-xs text-muted mt-1">${s.submittedAt} ${s.score != null ? `· <strong class="mono">${s.score}/10</strong>` : ''}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderPane() {
+      const s = activeId ? ArchStore.get('submissions', activeId) : null;
+      const pane = document.getElementById('reviewPane');
+      if (!s) {
+        pane.innerHTML = `<div class="card-body">${ArchUI.renderEmpty('☑', 'Chọn một bài nộp', 'Chọn đồ án ở danh sách bên trái để xem chi tiết và chấm điểm.')}</div>`;
+        return;
+      }
+      const asg = ArchStore.get('assignments', s.assignmentId);
+      pane.innerHTML = `
+        <div class="card-head">
+          <div>
+            <div class="mono text-xs text-muted">${asg ? ArchUI.esc(asg.code + ' — ' + asg.title) : 'Đồ án'}</div>
+            <h2 style="font-family:var(--font-serif);font-size:22px;margin:2px 0 0">${ArchUI.esc(s.conceptTitle)}</h2>
+          </div>
+          ${ArchUI.statusBadge(s.status)}
+        </div>
+        <div class="card-body">
+          <div class="flex gap-4 wrap text-sm text-muted mb-3">
+            <span>Sinh viên: <strong style="color:var(--ink)">${ArchUI.esc(s.studentName)}</strong></span>
+            <span>Ngày nộp: <strong>${ArchUI.esc(s.submittedAt)}</strong></span>
+          </div>
+          <div class="mb-3">
+            <div class="text-xs text-muted mb-1">Thuyết minh của sinh viên</div>
+            <div style="padding:14px;background:#FAF8F5;border:1px solid var(--border);border-radius:8px">${ArchUI.esc(s.summary)}</div>
+          </div>
+          <div class="mb-4">
+            <div class="text-xs text-muted mb-2">Vật liệu sử dụng</div>
+            <div class="flex gap-2 wrap">${(s.materials || []).map(m => `<span class="badge badge-neutral">${ArchUI.esc(m)}</span>`).join('') || '<span class="text-xs text-muted">Không ghi chú vật liệu</span>'}</div>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:18px 0">
+          <form onsubmit="saveGrade(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="score">Điểm số (0–10) <span class="req">*</span></label>
+                <input class="form-control" id="score" type="number" min="0" max="10" step="0.1" value="${s.score != null ? s.score : ''}" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gradeStatus">Kết quả đánh giá</label>
+                <select class="form-control" id="gradeStatus">
+                  <option value="completed" ${s.status === 'completed' ? 'selected' : ''}>Hoàn thành (Đạt)</option>
+                  <option value="rejected" ${s.status === 'rejected' ? 'selected' : ''}>Yêu cầu sửa / Nộp lại</option>
+                  <option value="pending" ${s.status === 'pending' ? 'selected' : ''}>Đang chờ</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="feedback">Phản hồi chuyên môn <span class="req">*</span></label>
+              <textarea class="form-control" id="feedback" required placeholder="Nhận xét điểm mạnh, điểm cần cải thiện về tỷ lệ, hướng nắng, vật liệu...">${ArchUI.esc(s.feedback || '')}</textarea>
+            </div>
+            <div class="flex justify-between items-center wrap gap-2">
+              <span class="text-xs text-muted">Phản hồi sẽ gửi thông báo trực tiếp tới sinh viên.</span>
+              <button type="submit" class="btn btn-primary">Lưu điểm & Trả phản hồi</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function selectSub(id) { activeId = id; renderList(); renderPane(); }
+
+    function saveGrade(e) {
+      e.preventDefault();
+      const score = Number(document.getElementById('score').value);
+      const status = document.getElementById('gradeStatus').value;
+      const feedback = document.getElementById('feedback').value.trim();
+      const updated = ArchStore.update('submissions', activeId, { score, status, feedback });
+      ArchStore.pushNotification('student', `Đã trả điểm: ${updated.conceptTitle}`, `Điểm ${score}/10 — ${feedback.slice(0, 80)}`);
+      ArchUI.toast('Đã lưu điểm và gửi phản hồi cho sinh viên!', 'success');
+      renderList();
+      renderPane();
+    }
+
+    if (user) { renderList(); renderPane(); }
+  </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArchStudio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header id="pubNav"></header>
+
+  <main>
+    <section class="hero drafting-grid">
+      <div class="container hero-grid">
+        <video class="hero-video" autoplay muted loop playsinline disablepictureinpicture poster="fallback.jpg">
+          <source src="../assets/media/Hero_video.mp4" type="video/mp4">
+        </video>
+        <div>
+          <h1>Học Kiến trúc trực quan từ nguyên lý đến phối cảnh.</h1>
+          <p class="lead">
+            ArchStudio kết nối thư viện công trình mẫu, tra cứu vật liệu theo khí hậu – ngân sách,
+            studio phác thảo concept.
+          </p>
+          <div class="flex gap-3 wrap">
+            <a href="login.html" class="btn btn-primary btn-lg">Bắt đầu vào Studio</a>
+            <a href="visitor-project-gallery.html" class="btn btn-outline btn-lg">Khám phá công trình mẫu</a>
+          </div>
+          <div class="flex gap-4 wrap mt-6 text-sm text-muted">
+            <span><strong style="color:var(--ink)">16</strong> màn hình vai trò</span>
+            <span><strong style="color:var(--ink)">9</strong> màn hình dùng chung</span>
+            <span><strong style="color:var(--ink)">3</strong> vai trò đăng nhập</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">3 cách truyền đạt kiến thức trực quan</div>
+          <h2>Giải quyết khoảng cách giữa sách vở và tư duy không gian</h2>
+          <p>Được thiết kế bám sát mục tiêu O6 của học phần, giúp sinh viên nhìn thấy tỷ lệ, ánh sáng, vật liệu và nhận phản hồi ngay trên trình duyệt.</p>
+        </div>
+        <div class="grid grid-3">
+          <div class="card card-hover">
+            <div class="card-body">
+              <div class="stat-icon mb-3">⊞</div>
+              <h3>Phối cảnh & Điểm nhấn</h3>
+              <p class="text-sm mb-0">Xem công trình tiêu biểu kèm các điểm ghim chú thích kết cấu, khoảng vươn, hướng nắng và giải pháp thông gió.</p>
+            </div>
+          </div>
+          <div class="card card-hover">
+            <div class="card-body">
+              <div class="stat-icon accent mb-3">✎</div>
+              <h3>Concept Studio từng bước</h3>
+              <p class="text-sm mb-0">Bảng phác thảo HTML5 Canvas có lưới kiến trúc, phối vật liệu gợi ý theo khí hậu – ngân sách và lưu trữ tự động.</p>
+            </div>
+          </div>
+          <div class="card card-hover">
+            <div class="card-body">
+              <div class="stat-icon success mb-3">◩</div>
+              <h3>Thư viện vật liệu trực quan</h3>
+              <p class="text-sm mb-0">So sánh nhanh độ bền, cách nhiệt, tính bền vững và đơn giá tham khảo để chọn vật liệu phù hợp cho từng đồ án.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="flex justify-between items-center wrap gap-3 mb-6">
+          <div>
+            <div class="eyebrow">Công trình tiêu biểu</div>
+            <h2 style="font-family:var(--font-serif);font-size:28px;margin:0">Thư viện cảm hứng mới cập nhật</h2>
+          </div>
+          <a href="visitor-project-gallery.html" class="btn btn-outline">Xem toàn bộ gallery →</a>
+        </div>
+        <div class="grid grid-3" id="featuredProjects"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Hành trình theo vai trò</div>
+          <h2>Một nền tảng, 4 trải nghiệm rõ ràng</h2>
+        </div>
+        <div class="grid grid-4">
+          <div class="card">
+            <div class="card-body">
+              <span class="badge badge-neutral mb-2">Khách</span>
+              <h4>Khám phá công khai</h4>
+              <p class="text-sm">Xem tổng quan môn học, gallery công trình mẫu và tra cứu vật liệu.</p>
+              <a href="visitor-course-overview.html" class="text-sm fw-600">Xem lộ trình →</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <span class="badge badge-info mb-2">Sinh viên (SV1)</span>
+              <h4>Học & Phác thảo</h4>
+              <p class="text-sm">Học bài nguyên lý, ghim ghi chú công trình, phác thảo concept và nộp đồ án.</p>
+              <a href="login.html?demo=student" class="text-sm fw-600">Dùng thử SV →</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <span class="badge badge-accent mb-2">Giảng viên (SV2)</span>
+              <h4>Dựng học liệu & Chấm bài</h4>
+              <p class="text-sm">CRUD bài giảng, hồ sơ công trình, tạo bài tập theo rubric và trả điểm sớm.</p>
+              <a href="login.html?demo=teacher" class="text-sm fw-600">Dùng thử GV →</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <span class="badge badge-success mb-2">Quản trị (SV3)</span>
+              <h4>Quản trị & Duyệt mẫu</h4>
+              <p class="text-sm">Quản lý tài khoản, duyệt vật liệu mới, theo dõi thống kê toàn hệ thống.</p>
+              <a href="login.html?demo=admin" class="text-sm fw-600">Dùng thử Admin →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter"></footer>
+
+  <script src="../js/data-seed.js"></script>
+  <script src="../js/artwork.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    ArchUI.mountPublicNav();
+    ArchUI.mountFooter();
+
+
+    const projects = ArchStore.list('projects').filter(p => p.status === 'approved').slice(0, 3);
+    document.getElementById('featuredProjects').innerHTML = projects.map(p => `
+      <article class="card card-hover">
+        <div class="proj-media">
+          ${ArchArt.projectSVG(p.artType, p.palette, p.code)}
+          <span class="proj-media-tag">${ArchUI.esc(p.type)}</span>
+        </div>
+        <div class="card-body">
+          <div class="text-xs text-muted mono mb-2">${ArchUI.esc(p.location)} · ${p.year}</div>
+          <h3 style="font-size:17px">${ArchUI.esc(p.title)}</h3>
+          <p class="text-sm mb-3">${ArchUI.esc(p.description)}</p>
+          <div class="flex justify-between items-center">
+            <span class="badge badge-neutral">${ArchUI.esc(p.budget)} · ${ArchUI.esc(p.area)}</span>
+            <a href="visitor-project-gallery.html?id=${p.id}" class="text-sm fw-600">Chi tiết →</a>
+          </div>
+        </div>
+      </article>
+    `).join('');
+  </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — ArchStudio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-visual">
+      <a href="index.html" class="brand" style="color:#fff">
+        <span class="brand-mark">
+          <img src="../assets/images/logo-light.png" alt="ArchStudio logo" class="logo-light">
+          <img src="../assets/images/logo-dark.png" alt="ArchStudio logo" class="logo-dark">
+        </span><span>ArchStudio</span>
+      </a>
+      <div>
+        <div class="eyebrow" style="color:#E8A58F">Học phần CSE122</div>
+        <h1 style="color:#fff;font-size:36px;margin-bottom:14px">Không gian học tập & sáng tác kiến trúc số.</h1>
+        <p style="color:#B5C2CA;max-width:420px">
+          Đăng nhập bằng tài khoản Sinh viên, Giảng viên hoặc Quản trị viên để trải nghiệm đầy đủ luồng CRUD và tương tác JS.
+        </p>
+        <div id="authArt" style="margin-top:28px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.12)"></div>
+      </div>
+      <div class="text-xs" style="color:#8EA0AC">Dữ liệu mô phỏng qua LocalStorage · Sẵn sàng tích hợp JSON Server</div>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        <a href="index.html" class="text-sm text-muted" style="display:inline-block;margin-bottom:18px">← Về trang chủ</a>
+        <h2 style="font-family:var(--font-serif);font-size:28px;margin-bottom:6px">Đăng nhập ArchStudio</h2>
+        <p class="text-sm mb-4">Nhập email và mật khẩu để truy cập bảng điều khiển theo vai trò.</p>
+
+        <div id="loginError" class="alert alert-danger hidden"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-group" id="fgEmail">
+            <label class="form-label" for="email">Email <span class="req">*</span></label>
+            <input class="form-control" id="email" type="email" placeholder="sv@archstudio.edu.vn" required>
+            <div class="form-error">Vui lòng nhập email hợp lệ.</div>
+          </div>
+          <div class="form-group" id="fgPass">
+            <div class="flex justify-between items-center mb-2">
+              <label class="form-label mb-0" for="password">Mật khẩu <span class="req">*</span></label>
+              <a href="forgot-password.html" class="text-xs">Quên mật khẩu?</a>
+            </div>
+            <input class="form-control" id="password" type="password" placeholder="••••••" required>
+            <div class="form-error">Vui lòng nhập mật khẩu.</div>
+          </div>
+          <button type="submit" class="btn btn-primary w-full btn-lg">Đăng nhập</button>
+        </form>
+
+        <div class="card mt-6" style="background:#FAF8F5">
+          <div class="card-body" style="padding:14px 16px">
+            <div class="text-xs fw-600 text-muted mb-2" style="text-transform:uppercase;letter-spacing:.05em">Đăng nhập nhanh (Demo — mật khẩu: 123)</div>
+            <div class="flex gap-2 wrap">
+              <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('sv@archstudio.edu.vn')">Sinh viên</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('gv@archstudio.edu.vn')">Giảng viên</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('admin@archstudio.edu.vn')">Quản trị viên</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-sm text-center mt-4">
+          Chưa có tài khoản? <a href="register.html" class="fw-600">Đăng ký ngay</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/data-seed.js"></script>
+  <script src="../js/artwork.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    document.getElementById('authArt').innerHTML = ArchArt.projectSVG('courtyard', 'blueprint', 'ARCHSTUDIO WORKSPACE');
+
+    function fillDemo(email) {
+      document.getElementById('email').value = email;
+      document.getElementById('password').value = '123';
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    const params = new URLSearchParams(location.search);
+    const demo = params.get('demo');
+    if (demo === 'student') fillDemo('sv@archstudio.edu.vn');
+    if (demo === 'teacher') fillDemo('gv@archstudio.edu.vn');
+    if (demo === 'admin') fillDemo('admin@archstudio.edu.vn');
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value;
+      const errBox = document.getElementById('loginError');
+      errBox.classList.add('hidden');
+
+      let valid = true;
+      document.getElementById('fgEmail').classList.toggle('has-error', !email || !email.includes('@'));
+      if (!email || !email.includes('@')) valid = false;
+      document.getElementById('fgPass').classList.toggle('has-error', !pass);
+      if (!pass) valid = false;
+      if (!valid) return;
+
+      const res = ArchStore.login(email, pass);
+      if (!res.ok) {
+        errBox.textContent = res.message;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const next = params.get('next');
+      location.href = next && !next.includes('login') ? next : ArchStore.homeForRole(res.user.role);
+    });
+  </script>
+</body>
+</html>
