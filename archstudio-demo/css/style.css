@@ -108,6 +108,17 @@ p {
   isolation: isolate;          /* keeps z-index layers contained */
 }
 
+.hero iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  transform: translate(-50%, -50%);
+  border: 0;
+  pointer-events: none;
+}
+
 .hero-video {
   position: absolute;
   inset: 0;                    /* was top:-40px, which left a gap at the bottom */
