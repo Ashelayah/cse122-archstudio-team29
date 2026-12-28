@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery Công trình mẫu — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="pubNav"></header>
+  <main class="container" style="padding:40px 24px 64px">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Khách · Gallery công khai</div>
+        <h1>Thư viện Công trình mẫu</h1>
+        <p>Khám phá các công trình tiêu biểu, nhấn vào từng dự án để xem điểm nhấn kiến trúc & vật liệu sử dụng.</p>
+      </div>
+      <a href="login.html?demo=student" class="btn btn-blueprint">Đăng nhập để ghi chú & phác thảo</a>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-ico">⌕</span>
+        <input class="form-control" id="searchInput" placeholder="Tìm theo tên công trình, địa điểm, kiến trúc sư...">
+      </div>
+      <select class="form-control" id="budgetFilter" style="width:auto;min-width:170px">
+        <option value="">Tất cả ngân sách</option>
+        <option value="Thấp">Thấp</option>
+        <option value="Trung bình">Trung bình</option>
+        <option value="Cao">Cao</option>
+      </select>
+    </div>
+
+    <div class="chip-row mb-6" id="typeChips">
+      <button class="chip active" data-type="">Tất cả loại hình</button>
+      <button class="chip" data-type="Nhà ở">Nhà ở</button>
+      <button class="chip" data-type="Công cộng">Công cộng</button>
+      <button class="chip" data-type="Thương mại">Thương mại</button>
+    </div>
+
+    <div class="grid grid-3" id="galleryGrid"></div>
+  </main>
+
+  <div class="modal-overlay" id="projectModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3 id="modalTitle">Chi tiết công trình</h3>
+        <button class="icon-btn" onclick="ArchUI.closeModal('projectModal')">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer id="siteFooter"></footer>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/artwork.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    ArchUI.mountPublicNav();
+    ArchUI.mountFooter();
+    ArchUI.bindModalBackdrops();
+
+    let activeType = '';
+    const allApproved = () => ArchStore.list('projects').filter(p => p.status === 'approved');
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const budget = document.getElementById('budgetFilter').value;
+      const list = allApproved().filter(p => {
+        if (activeType && p.type !== activeType) return false;
+        if (budget && p.budget !== budget) return false;
+        if (q && !`${p.title} ${p.location} ${p.architect} ${p.climate}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById('galleryGrid');
+      if (!list.length) {
+        grid.className = '';
+        grid.innerHTML = ArchUI.renderEmpty('⊞', 'Không tìm thấy công trình phù hợp', 'Thử thay đổi từ khóa hoặc bộ lọc loại hình / ngân sách.');
+        return;
+      }
+      grid.className = 'grid grid-3';
+      grid.innerHTML = list.map(p => `
+        <article class="card card-hover" style="cursor:pointer" onclick="openProject('${p.id}')">
+          <div class="proj-media">
+            ${ArchArt.projectSVG(p.artType, p.palette, p.code)}
+            <span class="proj-media-tag">${ArchUI.esc(p.type)} · ${ArchUI.esc(p.area)}</span>
+          </div>
+          <div class="card-body">
+            <div class="text-xs text-muted mono mb-1">${ArchUI.esc(p.location)} · ${p.year}</div>
+            <h3 style="font-size:17px">${ArchUI.esc(p.title)}</h3>
+            <p class="text-sm mb-3">${ArchUI.esc(p.description)}</p>
+            <div class="flex justify-between items-center">
+              <span class="badge badge-info">${ArchUI.esc(p.climate)}</span>
+              <span class="text-sm fw-600" style="color:var(--accent)">Xem điểm nhấn →</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openProject(id) {
+      const p = ArchStore.get('projects', id);
+      if (!p) return;
+      document.getElementById('modalTitle').textContent = `${p.code} — ${p.title}`;
+      const hotspots = p.hotspots || [];
+      document.getElementById('modalBody').innerHTML = `
+        <div class="hotspot-stage mb-4">
+          ${ArchArt.projectSVG(p.artType, p.palette, p.code + ' · BẤM ĐIỂM ĐỎ ĐỂ XEM CHÚ THÍCH')}
+          ${hotspots.map((h, i) => `<button class="hotspot-pin" style="left:${h.x}%;top:${h.y}%" onclick="showHotspot(${i}, '${p.id}')" title="${ArchUI.esc(h.title)}">${i + 1}</button>`).join('')}
+        </div>
+        <div id="hotspotInfo" class="alert alert-info mb-4">
+          <span>Nhấn vào các nút số <strong>1, 2, 3</strong> trên bản vẽ để xem giải thích kỹ thuật của giảng viên.</span>
+        </div>
+        <p>${ArchUI.esc(p.description)}</p>
+        <div class="grid grid-3 mt-3">
+          <div><span class="text-xs text-muted">Kiến trúc sư</span><div class="fw-600">${ArchUI.esc(p.architect)}</div></div>
+          <div><span class="text-xs text-muted">Khí hậu</span><div class="fw-600">${ArchUI.esc(p.climate)}</div></div>
+          <div><span class="text-xs text-muted">Ngân sách / DT</span><div class="fw-600">${ArchUI.esc(p.budget)} · ${ArchUI.esc(p.area)}</div></div>
+        </div>
+        <div class="mt-4">
+          <div class="text-xs text-muted mb-2">Vật liệu sử dụng</div>
+          <div class="flex gap-2 wrap">${(p.materials || []).map(m => `<span class="badge badge-neutral">${ArchUI.esc(m)}</span>`).join('')}</div>
+        </div>
+      `;
+      ArchUI.openModal('projectModal');
+    }
+
+    function showHotspot(index, id) {
+      const p = ArchStore.get('projects', id);
+      const h = (p && p.hotspots && p.hotspots[index]);
+      if (!h) return;
+      document.getElementById('hotspotInfo').innerHTML = `<span><strong>#${index + 1} ${ArchUI.esc(h.title)}:</strong> ${ArchUI.esc(h.note)}</span>`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('budgetFilter').addEventListener('change', render);
+    document.querySelectorAll('#typeChips .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#typeChips .chip').forEach(c => c.classList.remove('active'));
+        ch.classList.add('active');
+        activeType = ch.dataset.type;
+        render();
+      });
+    });
+
+    render();
+    const initialId = new URLSearchParams(location.search).get('id');
+    if (initialId) openProject(initialId);
+  </script>
+</body>
+</html>
