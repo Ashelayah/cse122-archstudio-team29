@@ -1,0 +1,218 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Công trình mẫu — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Giảng viên · CRUD Công trình mẫu</div>
+            <h1>Quản lý Hồ sơ Công trình mẫu</h1>
+            <p>Bổ sung và chỉnh sửa hồ sơ công trình, phối cảnh minh họa và thông số khí hậu – ngân sách.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openForm()">+ Thêm công trình mẫu</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-ico">⌕</span>
+            <input class="form-control" id="searchInput" placeholder="Tìm tên công trình, địa điểm, KTS...">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Hình</th><th>Mã & Tên công trình</th><th>Loại hình</th><th>Khí hậu / Ngân sách</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr></thead>
+              <tbody id="projTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="projModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Thêm công trình mẫu</h3>
+        <button class="icon-btn" onclick="ArchUI.closeModal('projModal')">✕</button>
+      </div>
+      <form id="projForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="code">Mã công trình <span class="req">*</span></label>
+              <input class="form-control" id="code" placeholder="CT-006" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="year">Năm hoàn thành</label>
+              <input class="form-control" id="year" type="number" value="2026">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="title">Tên công trình <span class="req">*</span></label>
+            <input class="form-control" id="title" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="architect">Kiến trúc sư / Studio</label>
+              <input class="form-control" id="architect" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="location">Địa điểm</label>
+              <input class="form-control" id="location" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="type">Loại hình</label>
+              <select class="form-control" id="type"><option>Nhà ở</option><option>Công cộng</option><option>Thương mại</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budget">Ngân sách</label>
+              <select class="form-control" id="budget"><option>Thấp</option><option>Trung bình</option><option>Cao</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="area">Diện tích</label>
+              <input class="form-control" id="area" placeholder="250 m²">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="climate">Khí hậu</label>
+              <input class="form-control" id="climate" placeholder="Nhiệt đới ẩm">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="artType">Mẫu phối cảnh minh họa</label>
+              <select class="form-control" id="artType">
+                <option value="cantilever">Khối Console vươn nhịp</option>
+                <option value="courtyard">Nhà sân trong</option>
+                <option value="pavilion">Pavilion mái vòm tre</option>
+                <option value="tower">Tháp văn phòng</option>
+                <option value="museum">Bảo tàng giật cấp</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="palette">Bảng màu</label>
+              <select class="form-control" id="palette">
+                <option value="terracotta">Terracotta</option>
+                <option value="blueprint">Blueprint Teal</option>
+                <option value="concrete">Bê tông xám</option>
+                <option value="bamboo">Tre ấm</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="description">Mô tả chuyên môn</label>
+            <textarea class="form-control" id="description" required></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="ArchUI.closeModal('projModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu công trình</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/artwork.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['teacher'], 'Quản lý Công trình mẫu');
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const list = ArchStore.list('projects').filter(p => !q || `${p.code} ${p.title} ${p.location} ${p.architect}`.toLowerCase().includes(q));
+      const tb = document.getElementById('projTable');
+      if (!list.length) {
+        tb.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding:32px">Chưa có công trình nào.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = list.map(p => `<tr>
+        <td style="width:96px"><div style="width:84px;height:52px;border-radius:6px;overflow:hidden">${ArchArt.projectSVG(p.artType, p.palette, '')}</div></td>
+        <td><span class="mono text-xs text-muted">${ArchUI.esc(p.code)}</span><div><strong>${ArchUI.esc(p.title)}</strong></div><div class="text-xs text-muted">${ArchUI.esc(p.architect)} · ${ArchUI.esc(p.location)}</div></td>
+        <td>${ArchUI.esc(p.type)}</td>
+        <td><div class="text-sm">${ArchUI.esc(p.climate)}</div><span class="badge badge-neutral">${ArchUI.esc(p.budget)}</span></td>
+        <td>${ArchUI.statusBadge(p.status)}</td>
+        <td class="text-right">
+          <button class="btn btn-outline btn-sm" onclick="openForm('${p.id}')">Sửa</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="delProj('${p.id}')">Xóa</button>
+        </td>
+      </tr>`).join('');
+    }
+
+    function openForm(id) {
+      document.getElementById('projForm').reset();
+      document.getElementById('editId').value = id || '';
+      document.getElementById('modalTitle').textContent = id ? 'Chỉnh sửa công trình' : 'Thêm công trình mẫu';
+      if (id) {
+        const p = ArchStore.get('projects', id);
+        ['code','title','architect','location','year','type','budget','area','climate','artType','palette','description'].forEach(k => {
+          document.getElementById(k).value = p[k] || '';
+        });
+      }
+      ArchUI.openModal('projModal');
+    }
+
+    function delProj(id) {
+      if (!confirm('Xóa hồ sơ công trình này khỏi thư viện?')) return;
+      ArchStore.remove('projects', id);
+      ArchUI.toast('Đã xóa công trình.', 'info');
+      render();
+    }
+
+    if (user) {
+      document.getElementById('searchInput').addEventListener('input', render);
+      document.getElementById('projForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editId').value;
+        const payload = {
+          code: document.getElementById('code').value.trim(),
+          title: document.getElementById('title').value.trim(),
+          architect: document.getElementById('architect').value.trim(),
+          location: document.getElementById('location').value.trim(),
+          year: Number(document.getElementById('year').value) || 2026,
+          type: document.getElementById('type').value,
+          budget: document.getElementById('budget').value,
+          area: document.getElementById('area').value.trim() || '200 m²',
+          climate: document.getElementById('climate').value.trim() || 'Nhiệt đới',
+          artType: document.getElementById('artType').value,
+          palette: document.getElementById('palette').value,
+          description: document.getElementById('description').value.trim()
+        };
+        if (id) {
+          ArchStore.update('projects', id, payload);
+          ArchUI.toast('Đã cập nhật hồ sơ công trình!', 'success');
+        } else {
+          payload.status = 'approved';
+          payload.materials = ['Bê tông trần', 'Kính Low-E'];
+          payload.hotspots = [{ x: 45, y: 48, title: 'Điểm nhấn mặt đứng', note: 'Phân chia mảng đặc – rỗng theo nhịp điệu.' }];
+          ArchStore.create('projects', payload, 'p');
+          ArchUI.toast('Đã thêm công trình mẫu!', 'success');
+        }
+        ArchUI.closeModal('projModal');
+        render();
+      });
+      render();
+    }
+  </script>
+</body>
+</html>

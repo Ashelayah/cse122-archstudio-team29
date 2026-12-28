@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cài đặt — ArchStudio</title>
+  <link rel="icon" type="image/png" href="assets/logo-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar"></aside>
+    <div class="app-main">
+      <header id="appTopbar"></header>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Cấu hình hệ thống</div>
+            <h1>Cài đặt</h1>
+            <p>Tùy chỉnh đơn vị đo, lưới phác thảo, thông báo và đặt lại dữ liệu mẫu khi demo.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Tùy chọn học tập & Studio</h3></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label" for="unit">Đơn vị kích thước mặc định</label>
+                <select class="form-control" id="unit">
+                  <option value="m">Mét (m)</option>
+                  <option value="cm">Xentimét (cm)</option>
+                  <option value="mm">Milimét (mm)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="flex items-center gap-2" style="cursor:pointer">
+                  <input type="checkbox" id="gridOverlay">
+                  <span>Hiển thị lưới bản vẽ mặc định trong Concept Studio</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="flex items-center gap-2" style="cursor:pointer">
+                  <input type="checkbox" id="emailAlerts">
+                  <span>Nhận thông báo khi có bài tập mới</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="flex items-center gap-2" style="cursor:pointer">
+                  <input type="checkbox" id="gradeAlerts">
+                  <span>Nhận thông báo khi giảng viên trả điểm/phản hồi</span>
+                </label>
+              </div>
+              <button class="btn btn-primary" id="saveSettings">Lưu cài đặt</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Dữ liệu mẫu & Mock API</h3></div>
+            <div class="card-body">
+              <div class="alert alert-info">
+                <span>Đang sử dụng chế độ <strong>LocalStorage</strong> (đồng bộ cấu trúc với tệp <code>data/db.json</code> cho JSON Server).</span>
+              </div>
+              <p class="text-sm">Nếu bạn đã thêm/sửa/xóa nhiều dữ liệu khi thuyết trình hoặc quay video OBS, có thể khôi phục dữ liệu mẫu ban đầu tại đây.</p>
+              <button class="btn btn-outline" id="resetDataBtn">↺ Khôi phục dữ liệu mẫu gốc</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data-seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const user = ArchUI.requireRole(['student', 'teacher', 'admin'], 'Cài đặt');
+    if (user) {
+      const s = ArchStore.getSettings();
+      document.getElementById('unit').value = s.unit;
+      document.getElementById('gridOverlay').checked = !!s.gridOverlay;
+      document.getElementById('emailAlerts').checked = !!s.emailAlerts;
+      document.getElementById('gradeAlerts').checked = !!s.gradeAlerts;
+
+      document.getElementById('saveSettings').addEventListener('click', () => {
+        ArchStore.saveSettings({
+          unit: document.getElementById('unit').value,
+          gridOverlay: document.getElementById('gridOverlay').checked,
+          emailAlerts: document.getElementById('emailAlerts').checked,
+          gradeAlerts: document.getElementById('gradeAlerts').checked
+        });
+        ArchUI.toast('Đã lưu cài đặt thành công!', 'success');
+      });
+
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        if (confirm('Khôi phục toàn bộ dữ liệu mẫu ban đầu (giữ nguyên phiên đăng nhập)?')) {
+          ArchStore.resetDB();
+          ArchUI.toast('Đã khôi phục dữ liệu mẫu gốc.', 'success');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

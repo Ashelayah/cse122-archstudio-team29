@@ -1,0 +1,47 @@
+{
+  "users": [
+    { "id": "u1", "name": "Nguyễn Minh An", "email": "sv@archstudio.edu.vn", "password": "123", "role": "student", "studentCode": "2251010012", "className": "KT-K67A", "status": "active", "joinedAt": "2026-09-01" },
+    { "id": "u2", "name": "Trần Hoàng Bảo", "email": "bao.th@archstudio.edu.vn", "password": "123", "role": "student", "studentCode": "2251010045", "className": "KT-K67A", "status": "active", "joinedAt": "2026-09-01" },
+    { "id": "u3", "name": "Lê Thu Hà", "email": "ha.lt@archstudio.edu.vn", "password": "123", "role": "student", "studentCode": "2251010078", "className": "KT-K67B", "status": "inactive", "joinedAt": "2026-09-03" },
+    { "id": "u4", "name": "ThS. KTS Phạm Đức Thịnh", "email": "gv@archstudio.edu.vn", "password": "123", "role": "teacher", "department": "Bộ môn Nguyên lý Kiến trúc", "status": "active", "joinedAt": "2024-02-15" },
+    { "id": "u5", "name": "Quản trị viên Hệ thống", "email": "admin@archstudio.edu.vn", "password": "123", "role": "admin", "department": "Phòng Đào tạo & Học liệu số", "status": "active", "joinedAt": "2024-01-10" }
+  ],
+  "lessons": [
+    { "id": "ls1", "code": "NL-01", "title": "Tỷ lệ vàng & Nhịp điệu mặt đứng", "category": "Nguyên lý thiết kế", "duration": "45 phút", "level": "Cơ bản", "status": "published", "updatedAt": "2026-12-10", "summary": "Tìm hiểu cách ứng dụng dãy Fibonacci và tỷ lệ 1:1.618 trong phân chia mảng đặc – rỗng, cột và cửa sổ.", "caseStudyId": "p1" },
+    { "id": "ls2", "code": "NL-02", "title": "Thông gió xuyên phòng & Vi khí hậu nhiệt đới", "category": "Vi khí hậu", "duration": "60 phút", "level": "Trung cấp", "status": "published", "updatedAt": "2026-12-14", "summary": "Nguyên lý áp suất gió, hiệu ứng ống khói và vai trò của khoảng thông tầng – sân trong tại Việt Nam.", "caseStudyId": "p2" },
+    { "id": "ls3", "code": "NL-03", "title": "Tổ chức mặt bằng theo trục & Lưới kết cấu", "category": "Không gian & Kết cấu", "duration": "50 phút", "level": "Cơ bản", "status": "published", "updatedAt": "2026-12-18", "summary": "Cách thiết lập lưới cột hợp lý (3.6m – 7.2m) để tối ưu không gian sử dụng và chi phí kết cấu.", "caseStudyId": "p4" },
+    { "id": "ls4", "code": "NL-04", "title": "Ánh sáng tự nhiên trong bảo tàng & không gian lớn", "category": "Ánh sáng kiến trúc", "duration": "55 phút", "level": "Nâng cao", "status": "draft", "updatedAt": "2026-12-20", "summary": "Khai thác giếng trời răng cưa (sawtooth) và ánh sáng khuếch tán tránh chói lóa.", "caseStudyId": "p5" }
+  ],
+  "projects": [
+    { "id": "p1", "code": "CT-001", "title": "Biệt thự Vươn Nhịp Sông Hàn", "architect": "Studio K-Lab Đà Nẵng", "year": 2025, "location": "Đà Nẵng, Việt Nam", "type": "Nhà ở", "area": "340 m²", "climate": "Nhiệt đới ven biển", "budget": "Cao", "artType": "cantilever", "palette": "terracotta", "status": "approved" },
+    { "id": "p2", "code": "CT-002", "title": "Nhà Sân Trong Gạch Thông Gió", "architect": "Văn phòng Kiến trúc Mộc", "year": 2024, "location": "Huế, Việt Nam", "type": "Nhà ở", "area": "210 m²", "climate": "Nhiệt đới gió mùa", "budget": "Trung bình", "artType": "courtyard", "palette": "terracotta", "status": "approved" },
+    { "id": "p3", "code": "CT-003", "title": "Nhà Trình Diễn Tre Ven Hồ", "architect": "Nhóm Cộng Sinh", "year": 2025, "location": "Lâm Đồng, Việt Nam", "type": "Công cộng", "area": "620 m²", "climate": "Cao nguyên mát mẻ", "budget": "Thấp", "artType": "pavilion", "palette": "bamboo", "status": "approved" },
+    { "id": "p4", "code": "CT-004", "title": "Tháp Văn Phòng Vườn Treo", "architect": "Urban Pulse Architects", "year": 2026, "location": "TP. Hồ Chí Minh", "type": "Thương mại", "area": "8,400 m²", "climate": "Nhiệt đới ẩm", "budget": "Cao", "artType": "tower", "palette": "blueprint", "status": "approved" },
+    { "id": "p5", "code": "CT-005", "title": "Bảo Tàng Nghệ Thuật Đương Đại", "architect": "Atelier Bắc Việt", "year": 2025, "location": "Hà Nội, Việt Nam", "type": "Công cộng", "area": "3,200 m²", "climate": "Cận nhiệt đới ẩm", "budget": "Cao", "artType": "museum", "palette": "concrete", "status": "pending" }
+  ],
+  "materials": [
+    { "id": "m1", "code": "VL-01", "name": "Gạch bông gió đất nung", "category": "Gạch & Đá", "climate": "Nhiệt đới", "costPerM2": "320.000 đ/m²", "budgetTier": "Trung bình", "sustainability": 88, "durability": 85, "thermal": 82, "status": "approved" },
+    { "id": "m2", "code": "VL-02", "name": "Bê tông trần kiến trúc", "category": "Kết cấu & Mặt đứng", "climate": "Đa khí hậu", "costPerM2": "950.000 đ/m²", "budgetTier": "Cao", "sustainability": 64, "durability": 96, "thermal": 72, "status": "approved" },
+    { "id": "m3", "code": "VL-03", "name": "Tre tầm vông xử lý sinh học", "category": "Gỗ & Tre", "climate": "Nhiệt đới ẩm", "costPerM2": "480.000 đ/m²", "budgetTier": "Thấp", "sustainability": 96, "durability": 70, "thermal": 86, "status": "approved" },
+    { "id": "m4", "code": "VL-04", "name": "Kính hộp Low-E 2 lớp", "category": "Kính & Kim loại", "climate": "Nắng nóng", "costPerM2": "1.650.000 đ/m²", "budgetTier": "Cao", "sustainability": 78, "durability": 90, "thermal": 91, "status": "approved" },
+    { "id": "m5", "code": "VL-05", "name": "Gỗ tếch biến tính ngoài trời", "category": "Gỗ & Tre", "climate": "Ven biển", "costPerM2": "1.280.000 đ/m²", "budgetTier": "Cao", "sustainability": 74, "durability": 88, "thermal": 84, "status": "pending" },
+    { "id": "m6", "code": "VL-06", "name": "Gạch xây không nung bê tông nhẹ", "category": "Gạch & Đá", "climate": "Đa khí hậu", "costPerM2": "260.000 đ/m²", "budgetTier": "Thấp", "sustainability": 90, "durability": 80, "thermal": 89, "status": "rejected" }
+  ],
+  "assignments": [
+    { "id": "a1", "code": "BT-01", "title": "Phác thảo Concept Nhà ở nhiệt đới 120m²", "lessonId": "ls2", "deadline": "2026-12-30", "maxScore": 10, "status": "open" },
+    { "id": "a2", "code": "BT-02", "title": "Phân tích tỷ lệ mặt đứng 1 công trình tiêu biểu", "lessonId": "ls1", "deadline": "2026-12-22", "maxScore": 10, "status": "closed" }
+  ],
+  "submissions": [
+    { "id": "s1", "assignmentId": "a1", "studentId": "u1", "studentName": "Nguyễn Minh An", "conceptTitle": "Nhà Vườn Gió Xuyên", "submittedAt": "2026-12-21", "status": "pending", "score": null, "feedback": "" },
+    { "id": "s2", "assignmentId": "a2", "studentId": "u1", "studentName": "Nguyễn Minh An", "conceptTitle": "Phân tích Biệt thự Vươn Nhịp Sông Hàn", "submittedAt": "2026-12-19", "status": "completed", "score": 8.8, "feedback": "Phân tích trục tỷ lệ tốt, hình minh họa sạch." },
+    { "id": "s3", "assignmentId": "a1", "studentId": "u2", "studentName": "Trần Hoàng Bảo", "conceptTitle": "Nhà Ống Hai Mái Lệch", "submittedAt": "2026-12-22", "status": "rejected", "score": 5.5, "feedback": "Chưa thể hiện hướng gió và mặt cắt chi tiết." }
+  ],
+  "concepts": [
+    { "id": "c1", "studentId": "u1", "title": "Trạm dừng xe đạp công viên tre", "step": 4, "budget": "Thấp", "status": "draft", "updatedAt": "2026-12-23" }
+  ],
+  "notifications": [
+    { "id": "nt1", "role": "student", "title": "Đã chấm bài BT-02", "body": "Điểm 8.8/10 cho bài phân tích tỷ lệ mặt đứng.", "time": "2 giờ trước", "read": false },
+    { "id": "nt2", "role": "teacher", "title": "Có 1 đồ án mới cần chấm", "body": "Nguyễn Minh An vừa nộp bài cho BT-01.", "time": "3 giờ trước", "read": false },
+    { "id": "nt3", "role": "admin", "title": "Vật liệu chờ duyệt", "body": "Gỗ tếch biến tính ngoài trời (VL-05) đang chờ xét duyệt.", "time": "5 giờ trước", "read": false }
+  ]
+}
