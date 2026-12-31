@@ -50,7 +50,7 @@
         return;
       }
       wrap.innerHTML = `<div class="card">${items.map(n => `
-        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:14px;background:${n.read ? '#fff' : '#FCF7F4'}">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:14px;background:${n.read ? 'var(--surface)' : 'var(--accent-soft)'}">
           <div>
             <div class="flex items-center gap-2 mb-1">
               ${!n.read ? '<span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block"></span>' : ''}

@@ -19,16 +19,16 @@
           <source src="../assets/media/Hero_video.mp4" type="video/mp4">
         </video>
         <div>
-          <h1>Học Kiến trúc trực quan từ nguyên lý đến phối cảnh.</h1>
-          <p class="lead">
+          <h1 class="hero-intro hero-intro-1">Học Kiến trúc trực quan từ nguyên lý đến phối cảnh.</h1>
+          <p class="lead hero-intro hero-intro-2">
             ArchStudio kết nối thư viện công trình mẫu, tra cứu vật liệu theo khí hậu – ngân sách,
             studio phác thảo concept.
           </p>
-          <div class="flex gap-3 wrap">
+          <div class="flex gap-3 wrap hero-intro hero-intro-3">
             <a href="login.html" class="btn btn-primary btn-lg">Bắt đầu vào Studio</a>
             <a href="visitor-project-gallery.html" class="btn btn-outline btn-lg">Khám phá công trình mẫu</a>
           </div>
-          <div class="flex gap-4 wrap mt-6 text-sm text-muted">
+          <div class="flex gap-4 wrap mt-6 text-sm text-muted hero-intro hero-intro-4">
             <span><strong style="color:var(--ink)">16</strong> màn hình vai trò</span>
             <span><strong style="color:var(--ink)">9</strong> màn hình dùng chung</span>
             <span><strong style="color:var(--ink)">3</strong> vai trò đăng nhập</span>
@@ -141,7 +141,7 @@
 
     const projects = ArchStore.list('projects').filter(p => p.status === 'approved').slice(0, 3);
     document.getElementById('featuredProjects').innerHTML = projects.map(p => `
-      <article class="card card-hover">
+      <article class="card card-hover reveal-item">
         <div class="proj-media">
           ${ArchArt.projectSVG(p.artType, p.palette, p.code)}
           <span class="proj-media-tag">${ArchUI.esc(p.type)}</span>
@@ -157,6 +157,40 @@
         </div>
       </article>
     `).join('');
+
+    // Staggered scroll-reveal observer for each section below the hero
+    const revealTargets = [];
+    document.querySelectorAll('main .section').forEach(section => {
+      const head = section.querySelector('.section-head, .flex.justify-between');
+      if (head) {
+        head.classList.add('reveal-left');
+        revealTargets.push({ el: head, delay: 0 });
+      }
+      section.querySelectorAll('.grid > .card, .grid > article').forEach((card, idx) => {
+        card.classList.add('reveal');
+        revealTargets.push({ el: card, delay: (idx + 1) * 120 });
+      });
+    });
+
+    if ('IntersectionObserver' in window) {
+      const delayMap = new Map(revealTargets.map(item => [item.el, item.delay]));
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const delay = delayMap.get(el) || 0;
+          el.style.transitionDelay = `${delay}ms`;
+          el.classList.add('is-visible');
+          // Clear inline delay after animation finishes so card hover stays snappy
+          setTimeout(() => { el.style.transitionDelay = '0ms'; }, delay + 720);
+          obs.unobserve(el);
+        });
+      }, { threshold: 0.14, rootMargin: '0px 0px -40px 0px' });
+
+      revealTargets.forEach(item => observer.observe(item.el));
+    } else {
+      revealTargets.forEach(item => item.el.classList.add('is-visible'));
+    }
   </script>
 </body>
 </html>

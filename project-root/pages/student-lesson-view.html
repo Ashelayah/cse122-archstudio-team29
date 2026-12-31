@@ -103,7 +103,7 @@
 
     function renderList() {
       document.getElementById('lessonList').innerHTML = lessons.map(l => `
-        <button type="button" onclick="selectLesson('${l.id}')" style="width:100%;text-align:left;padding:14px 18px;border:none;border-bottom:1px solid var(--border);background:${l.id === activeId ? 'var(--accent-soft)' : '#fff'};cursor:pointer">
+        <button type="button" onclick="selectLesson('${l.id}')" style="width:100%;text-align:left;padding:14px 18px;border:none;border-bottom:1px solid var(--border);background:${l.id === activeId ? 'var(--accent-soft)' : 'var(--surface)'};color:var(--ink);cursor:pointer">
           <div class="flex justify-between items-center mb-1">
             <span class="mono text-xs fw-600" style="color:var(--accent)">${ArchUI.esc(l.code)}</span>
             <span class="text-xs text-muted">${ArchUI.esc(l.duration)}</span>

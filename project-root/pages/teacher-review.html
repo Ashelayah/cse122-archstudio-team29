@@ -47,7 +47,7 @@
       const subs = ArchStore.list('submissions');
       if (!activeId && subs[0]) activeId = subs[0].id;
       document.getElementById('subList').innerHTML = subs.map(s => `
-        <button type="button" onclick="selectSub('${s.id}')" style="width:100%;text-align:left;padding:14px 16px;border:none;border-bottom:1px solid var(--border);background:${s.id === activeId ? 'var(--accent-soft)' : '#fff'};cursor:pointer">
+        <button type="button" onclick="selectSub('${s.id}')" style="width:100%;text-align:left;padding:14px 16px;border:none;border-bottom:1px solid var(--border);background:${s.id === activeId ? 'var(--accent-soft)' : 'var(--surface)'};color:var(--ink);cursor:pointer">
           <div class="flex justify-between items-center mb-1">
             <strong>${ArchUI.esc(s.studentName)}</strong>
             ${ArchUI.statusBadge(s.status)}

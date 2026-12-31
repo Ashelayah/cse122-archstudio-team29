@@ -296,7 +296,8 @@ window.ArchUI = (function () {
     const sidebar = document.getElementById('appSidebar');
     const topbar = document.getElementById('appTopbar');
     const navItems = NAV_BY_ROLE[user.role] || [];
-    const unread = ArchStore.list('notifications').filter(n => (n.role === user.role || n.role === 'all') && !n.read).length;
+    const roleNotifs = ArchStore.list('notifications').filter(n => n.role === user.role || n.role === 'all');
+    const unread = roleNotifs.filter(n => !n.read).length;
 
     if (sidebar) {
       sidebar.className = 'sidebar';
@@ -323,16 +324,6 @@ window.ArchUI = (function () {
             </a>`;
           }).join('')}
           <div class="sidebar-section">Tài khoản</div>
-          <a href="notifications.html" class="nav-item ${page === 'notifications.html' ? 'active' : ''}">
-            <span class="nav-icon">${icon('bell')}</span><span>Thông báo</span>
-            ${unread ? `<span class="nav-badge">${unread}</span>` : ''}
-          </a>
-          <a href="profile.html" class="nav-item ${page === 'profile.html' ? 'active' : ''}">
-            <span class="nav-icon">${icon('circle-user')}</span><span>Hồ sơ cá nhân</span>
-          </a>
-          <a href="settings.html" class="nav-item ${page === 'settings.html' ? 'active' : ''}">
-            <span class="nav-icon">${icon('settings')}</span><span>Cài đặt</span>
-          </a>
           <a href="#" class="nav-item" id="sidebarLogout">
             <span class="nav-icon">${icon('log-out')}</span><span>Đăng xuất</span>
           </a>
@@ -375,12 +366,112 @@ window.ArchUI = (function () {
         <div class="topbar-right">
           ${controlsHtml()}
           <a href="visitor-project-gallery.html" class="btn btn-ghost btn-sm">Xem trang công khai</a>
-          <a href="notifications.html" class="icon-btn" title="Thông báo">
-            ${icon('bell')}${unread ? '<span class="icon-dot"></span>' : ''}
-          </a>
-          <a href="profile.html" class="avatar avatar-sm" title="${esc(user.name)}">${initials(user.name)}</a>
+          <div class="profile-menu" id="notifMenu">
+            <button type="button" class="icon-btn" id="notifMenuBtn" title="Thông báo" aria-haspopup="true" aria-expanded="false">
+              ${icon('bell')}${unread ? '<span class="icon-dot"></span>' : ''}
+            </button>
+            <div class="profile-dropdown notif-dropdown" id="notifDropdown" role="menu">
+              <div class="profile-drop-head flex justify-between items-center">
+                <strong>Thông báo</strong>
+                ${unread ? `<span class="profile-drop-badge">${unread}</span>` : '<span class="text-xs text-muted">0</span>'}
+              </div>
+              <div class="notif-drop-list">
+                ${roleNotifs.length
+                  ? roleNotifs.slice(0, 6).map(n => `
+                    <a href="notifications.html" class="notif-drop-item ${n.read ? '' : 'unread'}" data-notif-id="${esc(n.id)}" role="menuitem">
+                      <span class="notif-drop-dot"></span>
+                      <span class="notif-drop-title">${esc(n.title)}</span>
+                    </a>`).join('')
+                  : '<div class="notif-drop-empty">Không có thông báo nào</div>'}
+              </div>
+              <a href="notifications.html" class="notif-drop-foot">Xem tất cả →</a>
+            </div>
+          </div>
+          <div class="profile-menu" id="profileMenu">
+            <button type="button" class="avatar avatar-sm profile-trigger" id="profileMenuBtn" title="${esc(user.name)}" aria-haspopup="true" aria-expanded="false">
+              ${initials(user.name)}
+              ${unread ? '<span class="profile-dot"></span>' : ''}
+            </button>
+            <div class="profile-dropdown" id="profileDropdown" role="menu">
+              <div class="profile-drop-head">
+                <strong>${esc(user.name)}</strong>
+                <span>${esc(user.email)}</span>
+              </div>
+              <a href="profile.html" class="profile-drop-item ${page === 'profile.html' ? 'active' : ''}" role="menuitem">
+                ${icon('circle-user', 'ui-icon-sm')}
+                <span>Hồ sơ cá nhân</span>
+              </a>
+              <a href="notifications.html" class="profile-drop-item ${page === 'notifications.html' ? 'active' : ''}" role="menuitem">
+                ${icon('bell', 'ui-icon-sm')}
+                <span>Thông báo</span>
+                ${unread ? `<span class="profile-drop-badge">${unread}</span>` : ''}
+              </a>
+              <a href="settings.html" class="profile-drop-item ${page === 'settings.html' ? 'active' : ''}" role="menuitem">
+                ${icon('settings', 'ui-icon-sm')}
+                <span>Cài đặt</span>
+              </a>
+              <div class="profile-drop-divider"></div>
+              <button type="button" class="profile-drop-item profile-drop-danger" id="dropdownLogout" role="menuitem">
+                ${icon('log-out', 'ui-icon-sm')}
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          </div>
         </div>
       `;
+      const notifMenu = document.getElementById('notifMenu');
+      const notifBtn = document.getElementById('notifMenuBtn');
+      const notifDrop = document.getElementById('notifDropdown');
+      const profileMenu = document.getElementById('profileMenu');
+      const profileBtn = document.getElementById('profileMenuBtn');
+      const profileDrop = document.getElementById('profileDropdown');
+
+      const closeNotifMenu = () => {
+        if (notifDrop) notifDrop.classList.remove('open');
+        if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
+      };
+      const closeProfileMenu = () => {
+        if (profileDrop) profileDrop.classList.remove('open');
+        if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
+      };
+
+      if (notifBtn && notifDrop) {
+        notifBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeProfileMenu();
+          const isOpen = notifDrop.classList.toggle('open');
+          notifBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        notifDrop.querySelectorAll('[data-notif-id]').forEach(link => {
+          link.addEventListener('click', () => {
+            const id = link.getAttribute('data-notif-id');
+            if (id) ArchStore.update('notifications', id, { read: true });
+          });
+        });
+      }
+      if (profileBtn && profileDrop) {
+        profileBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeNotifMenu();
+          const isOpen = profileDrop.classList.toggle('open');
+          profileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+      document.addEventListener('click', (e) => {
+        if (profileMenu && !profileMenu.contains(e.target)) closeProfileMenu();
+        if (notifMenu && !notifMenu.contains(e.target)) closeNotifMenu();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeProfileMenu();
+          closeNotifMenu();
+        }
+      });
+      const dropLogout = document.getElementById('dropdownLogout');
+      if (dropLogout) dropLogout.addEventListener('click', () => {
+        ArchStore.logout();
+        location.href = 'login.html';
+      });
       const toggle = document.getElementById('sideToggle');
       if (toggle && sidebar && backdrop) {
         toggle.addEventListener('click', () => {
