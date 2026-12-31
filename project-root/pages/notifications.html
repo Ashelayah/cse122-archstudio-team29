@@ -46,7 +46,7 @@
       if (filter === 'unread') items = items.filter(n => !n.read);
       const wrap = document.getElementById('notifList');
       if (!items.length) {
-        wrap.innerHTML = ArchUI.renderEmpty('🔔', 'Không có thông báo nào', 'Bạn đã cập nhật toàn bộ thông báo mới nhất.');
+        wrap.innerHTML = ArchUI.renderEmpty('bell', 'Không có thông báo nào', 'Bạn đã cập nhật toàn bộ thông báo mới nhất.');
         return;
       }
       wrap.innerHTML = `<div class="card">${items.map(n => `

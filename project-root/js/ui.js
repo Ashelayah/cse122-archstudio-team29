@@ -55,32 +55,38 @@ window.ArchUI = (function () {
     admin: 'Quản trị viên'
   };
 
+  const ICON_BASE = '../assets/icons/';
+
+  function icon(name, extraClass = '') {
+    return `<img src="${ICON_BASE}${name}.svg" alt="" aria-hidden="true" class="ui-icon ${extraClass}">`;
+  }
+
   const NAV_BY_ROLE = {
     student: [
       { section: 'Học tập & Thiết kế' },
-      { href: 'student-dashboard.html', icon: '⌂', label: 'Bảng điều khiển' },
-      { href: 'student-lesson-view.html', icon: '◫', label: 'Bài giảng nguyên lý' },
-      { href: 'student-project-gallery.html', icon: '⊞', label: 'Gallery công trình' },
-      { href: 'student-concept-studio.html', icon: '✎', label: 'Concept Studio' },
-      { href: 'student-assignment-do.html', icon: '☑', label: 'Bài tập & Đồ án' },
+      { href: 'student-dashboard.html', icon: 'layout-dashboard', label: 'Bảng điều khiển' },
+      { href: 'student-lesson-view.html', icon: 'book-open', label: 'Bài giảng nguyên lý' },
+      { href: 'student-project-gallery.html', icon: 'images', label: 'Gallery công trình' },
+      { href: 'student-concept-studio.html', icon: 'pencil-ruler', label: 'Concept Studio' },
+      { href: 'student-assignment-do.html', icon: 'clipboard-check', label: 'Bài tập & Đồ án' },
       { section: 'Tham khảo' },
-      { href: 'visitor-material-library.html', icon: '◩', label: 'Thư viện vật liệu' }
+      { href: 'visitor-material-library.html', icon: 'layers', label: 'Thư viện vật liệu' }
     ],
     teacher: [
       { section: 'Giảng dạy' },
-      { href: 'teacher-dashboard.html', icon: '⌂', label: 'Tổng quan lớp' },
-      { href: 'teacher-lesson-manage.html', icon: '◫', label: 'Quản lý bài giảng' },
-      { href: 'teacher-project-manage.html', icon: '⊞', label: 'Quản lý công trình' },
-      { href: 'teacher-assignment-build.html', icon: '✎', label: 'Tạo bài tập thiết kế' },
-      { href: 'teacher-review.html', icon: '☑', label: 'Chấm & phản hồi' }
+      { href: 'teacher-dashboard.html', icon: 'layout-dashboard', label: 'Tổng quan lớp' },
+      { href: 'teacher-lesson-manage.html', icon: 'book-open', label: 'Quản lý bài giảng' },
+      { href: 'teacher-project-manage.html', icon: 'images', label: 'Quản lý công trình' },
+      { href: 'teacher-assignment-build.html', icon: 'pencil-ruler', label: 'Tạo bài tập thiết kế' },
+      { href: 'teacher-review.html', icon: 'clipboard-check', label: 'Chấm & phản hồi' }
     ],
     admin: [
       { section: 'Quản trị hệ thống' },
-      { href: 'admin-dashboard.html', icon: '⌂', label: 'Thống kê tổng quan' },
-      { href: 'admin-user-management.html', icon: '◉', label: 'Quản lý người dùng' },
-      { href: 'admin-material-management.html', icon: '◩', label: 'Duyệt thư viện vật liệu' },
+      { href: 'admin-dashboard.html', icon: 'layout-dashboard', label: 'Thống kê tổng quan' },
+      { href: 'admin-user-management.html', icon: 'circle-user', label: 'Quản lý người dùng' },
+      { href: 'admin-material-management.html', icon: 'layers', label: 'Duyệt thư viện vật liệu' },
       { section: 'Xem nhanh' },
-      { href: 'visitor-project-gallery.html', icon: '⊞', label: 'Gallery công khai' }
+      { href: 'visitor-project-gallery.html', icon: 'images', label: 'Gallery công khai' }
     ]
   };
 
@@ -312,23 +318,23 @@ window.ArchUI = (function () {
           ${navItems.map(item => {
             if (item.section) return `<div class="sidebar-section">${esc(item.section)}</div>`;
             return `<a href="${item.href}" class="nav-item ${page === item.href ? 'active' : ''}">
-              <span class="nav-icon">${item.icon}</span>
+              <span class="nav-icon">${icon(item.icon)}</span>
               <span>${esc(item.label)}</span>
             </a>`;
           }).join('')}
           <div class="sidebar-section">Tài khoản</div>
           <a href="notifications.html" class="nav-item ${page === 'notifications.html' ? 'active' : ''}">
-            <span class="nav-icon">🔔</span><span>Thông báo</span>
+            <span class="nav-icon">${icon('bell')}</span><span>Thông báo</span>
             ${unread ? `<span class="nav-badge">${unread}</span>` : ''}
           </a>
           <a href="profile.html" class="nav-item ${page === 'profile.html' ? 'active' : ''}">
-            <span class="nav-icon">☺</span><span>Hồ sơ cá nhân</span>
+            <span class="nav-icon">${icon('circle-user')}</span><span>Hồ sơ cá nhân</span>
           </a>
           <a href="settings.html" class="nav-item ${page === 'settings.html' ? 'active' : ''}">
-            <span class="nav-icon">⚙</span><span>Cài đặt</span>
+            <span class="nav-icon">${icon('settings')}</span><span>Cài đặt</span>
           </a>
           <a href="#" class="nav-item" id="sidebarLogout">
-            <span class="nav-icon">↪</span><span>Đăng xuất</span>
+            <span class="nav-icon">${icon('log-out')}</span><span>Đăng xuất</span>
           </a>
         </nav>
         <div class="sidebar-foot">
@@ -370,7 +376,7 @@ window.ArchUI = (function () {
           ${controlsHtml()}
           <a href="visitor-project-gallery.html" class="btn btn-ghost btn-sm">Xem trang công khai</a>
           <a href="notifications.html" class="icon-btn" title="Thông báo">
-            🔔${unread ? '<span class="icon-dot"></span>' : ''}
+            ${icon('bell')}${unread ? '<span class="icon-dot"></span>' : ''}
           </a>
           <a href="profile.html" class="avatar avatar-sm" title="${esc(user.name)}">${initials(user.name)}</a>
         </div>
@@ -387,10 +393,13 @@ window.ArchUI = (function () {
     bindModalBackdrops();
   }
 
-  function renderEmpty(icon, title, message, actionHtml) {
+  function renderEmpty(iconOrName, title, message, actionHtml) {
+    const iconHtml = /^[a-z0-9-]+$/.test(String(iconOrName || ''))
+      ? icon(iconOrName, 'ui-icon-xl')
+      : iconOrName;
     return `
       <div class="state-box">
-        <div class="state-icon">${icon}</div>
+        <div class="state-icon">${iconHtml}</div>
         <h3>${esc(title)}</h3>
         <p>${esc(message)}</p>
         ${actionHtml || ''}
@@ -413,7 +422,7 @@ window.ArchUI = (function () {
   }
 
   return {
-    ROLE_LABELS, esc, initials, statusBadge, roleBadge,
+    ROLE_LABELS, esc, initials, statusBadge, roleBadge, icon,
     toast, openModal, closeModal, bindModalBackdrops,
     mountPublicNav, mountFooter, requireRole, mountAppShell,
     renderEmpty, renderLoading, fontLinks,

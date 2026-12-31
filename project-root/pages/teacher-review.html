@@ -62,7 +62,7 @@
       const s = activeId ? ArchStore.get('submissions', activeId) : null;
       const pane = document.getElementById('reviewPane');
       if (!s) {
-        pane.innerHTML = `<div class="card-body">${ArchUI.renderEmpty('☑', 'Chọn một bài nộp', 'Chọn đồ án ở danh sách bên trái để xem chi tiết và chấm điểm.')}</div>`;
+        pane.innerHTML = `<div class="card-body">${ArchUI.renderEmpty('clipboard-check', 'Chọn một bài nộp', 'Chọn đồ án ở danh sách bên trái để xem chi tiết và chấm điểm.')}</div>`;
         return;
       }
       const asg = ArchStore.get('assignments', s.assignmentId);

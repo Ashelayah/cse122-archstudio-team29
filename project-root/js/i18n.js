@@ -349,6 +349,7 @@ window.ArchI18n = (function () {
     'Chọn vật liệu': 'Select Materials',
     'Thuyết minh & Lưu': 'Notes & Save',
     '✎ Bút phác': '✎ Pen',
+    'Bút phác': 'Pen',
     '╱ Đường thẳng': '╱ Line',
     '▭ Hình khối': '▭ Rect',
     '⌫ Tẩy': '⌫ Eraser',

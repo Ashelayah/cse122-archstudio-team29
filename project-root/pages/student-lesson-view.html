@@ -118,7 +118,7 @@
       const l = lessons.find(x => x.id === activeId);
       const wrap = document.getElementById('lessonDetail');
       if (!l) {
-        wrap.innerHTML = `<div class="card-body">${ArchUI.renderEmpty('◫', 'Chưa có bài giảng', 'Giảng viên chưa xuất bản bài giảng nào.')}</div>`;
+        wrap.innerHTML = `<div class="card-body">${ArchUI.renderEmpty('book-open', 'Chưa có bài giảng', 'Giảng viên chưa xuất bản bài giảng nào.')}</div>`;
         return;
       }
       const p = ArchStore.get('projects', l.caseStudyId);
